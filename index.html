@@ -7,16 +7,16 @@
     <meta name="theme-color" content="#101411">
     <title>Talha</title>
     <style>
-      :root { color-scheme: dark; }
+      :root { color-scheme: dark; overflow: hidden; }
       * { box-sizing: border-box; }
       body {
-        position: relative; isolation: isolate; margin: 0; min-height: 100svh; overflow: hidden;
-        display: grid; place-items: center; padding: 28px;
+        position: relative; isolation: isolate; margin: 0; min-height: 100svh; overflow: hidden; overflow: clip;
         background: radial-gradient(ellipse at 75% 15%, #283827 0, transparent 55%), #101411;
         color: #f1f3e9; font-family: Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased;
       }
-      main { position: relative; z-index: 1; width: min(100%, 1200px); pointer-events: none; }
-      h1 { margin: 0; width: fit-content; font-size: clamp(4rem, 13.5vw, 11rem); font-weight: 600; line-height: .94; letter-spacing: -.075em; }
+      /* Placed on its own, so anything a browser extension adds to the page cannot push it. */
+      main { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; padding-inline: max(28px, calc(7vw - 48px)) 28px; pointer-events: none; }
+      h1 { margin: 0; width: fit-content; font-size: clamp(3rem, min(13.5vw, 24svh), 12rem); font-weight: 600; line-height: .94; letter-spacing: -.075em; }
       h1 span { display: block; }
       .hello { color: #c4f584; }
       .wave { display: inline-block; margin-left: .14em; padding: 0; border: 0; background: none; font: inherit; font-size: .65em; vertical-align: .08em; letter-spacing: normal; cursor: pointer; pointer-events: auto; transform-origin: 70% 75%; }
@@ -53,6 +53,7 @@
         .node.quiet small { display: none; }
       }
       @media (max-width: 480px) { h1 { font-size: clamp(3rem, 12vw, 5rem); } }
+      @media (max-height: 600px) { h1 { font-size: clamp(2rem, min(13.5vw, 20svh), 12rem); } .node.quiet small { display: none; } }
       @media (prefers-reduced-motion: reduce) { .wave.is-waving { animation: none; } .node canvas { transition: none; } }
     </style>
   </head>
@@ -136,7 +137,7 @@
       }
       function place(n) {
         const [fx, fy] = n.moved || (phone.matches ? n.tall : n.wide);
-        const scale = n.size * (phone.matches ? .6 : Math.max(.7, Math.min(1, H / 720))), dpr = Math.min(2, devicePixelRatio || 1);
+        const scale = n.size * (phone.matches ? .6 : Math.max(.5, Math.min(1, H / 720))), dpr = Math.min(2, devicePixelRatio || 1);
         n.w = Math.round(100 * scale); n.h = Math.round(84 * scale);
         if (n.scale !== scale || n.dpr !== dpr) {
           n.scale = scale; n.dpr = dpr;
