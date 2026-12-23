@@ -49,7 +49,7 @@
       .tooltip-greeting { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
       #language-name { font-size: .85rem; font-weight: 500; margin: 0 0 16px; }
       #pronunciation { font-size: 1rem; margin: 0; }
-      .greeting-burst { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+      .greeting-burst { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
       .greeting-burst span { position: absolute; color: #c4f584; white-space: nowrap; font-size: clamp(16px, 2vw, 24px); animation: greeting-burst 1.2s ease-out both; }
       @keyframes greeting-burst { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--turn)) scale(1.1); } }
       @media (prefers-reduced-motion: reduce) {
