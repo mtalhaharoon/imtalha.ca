@@ -48,7 +48,6 @@
       .language-tooltip { position: fixed; z-index: 5; width: min(230px, calc(100% - 24px)); padding: 20px; border: 1px solid #c4f58440; border-radius: 16px; background: #182019; color: #f1f3e9; text-align: center; box-shadow: 0 12px 45px #0008; }
       .tooltip-greeting { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
       #language-name { font-size: .85rem; font-weight: 500; margin: 0 0 16px; }
-      .pronunciation-label { color: #a7b29e; font-size: .7rem; margin: 0 0 6px; }
       #pronunciation { font-size: 1rem; margin: 0; }
       .greeting-burst { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
       .greeting-burst span { position: absolute; color: #c4f584; white-space: nowrap; font-size: clamp(16px, 2vw, 24px); animation: greeting-burst 1.2s ease-out both; }
@@ -257,7 +256,6 @@
     <div id="language-tooltip" class="language-tooltip" role="tooltip" hidden>
       <p class="tooltip-greeting"></p>
       <p id="language-name"></p>
-      <p class="pronunciation-label">Approximate pronunciation</p>
       <p id="pronunciation"></p>
     </div>
     <script>
@@ -334,14 +332,19 @@
       }
       const languageTooltip = document.querySelector('#language-tooltip');
       let activeGreeting;
+      let tooltipPinned = false;
       let hideTimer;
       function hideLanguage() {
         clearTimeout(hideTimer);
         languageTooltip.hidden = true;
         activeGreeting?.removeAttribute('aria-describedby');
         activeGreeting = null;
+        tooltipPinned = false;
       }
-      function scheduleHide() { hideTimer = setTimeout(hideLanguage, 150); }
+      function scheduleHide() {
+        clearTimeout(hideTimer);
+        if (!tooltipPinned) hideTimer = setTimeout(hideLanguage, 150);
+      }
       function discoverLanguage(word) {
         clearTimeout(hideTimer);
         const [language, pronunciation] = languages[word.lang];
@@ -367,7 +370,12 @@
         background.addEventListener('pointerover', event => {
           if (event.pointerType === 'touch') return;
           const word = event.target.closest('span[lang]');
-          if (word) discoverLanguage(word);
+          if (word) { tooltipPinned = false; discoverLanguage(word); }
+        });
+        background.addEventListener('click', event => {
+          if (!mobileScreen.matches && !matchMedia('(hover: none)').matches) return;
+          const word = event.target.closest('span[lang]');
+          if (word) { tooltipPinned = true; discoverLanguage(word); }
         });
         background.addEventListener('pointerout', event => {
           if (event.target.closest('span[lang]')) scheduleHide();
@@ -380,6 +388,13 @@
       }
       languageTooltip.addEventListener('pointerenter', () => clearTimeout(hideTimer));
       languageTooltip.addEventListener('pointerleave', scheduleHide);
+      document.addEventListener('pointerdown', event => {
+        const word = event.target.closest('.greetings span[lang]');
+        if (word && event.pointerType === 'touch') {
+          tooltipPinned = true;
+          discoverLanguage(word);
+        } else if (!word && !languageTooltip.contains(event.target)) hideLanguage();
+      });
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape') hideLanguage();
       });
