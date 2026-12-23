@@ -22,7 +22,7 @@
         font-family: Inter, "Helvetica Neue", Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
-      main { position: relative; z-index: 1; width: min(100%, 1200px); padding-block: 100px; }
+      main { position: relative; z-index: 1; width: min(100%, 1200px); padding-block: 100px; pointer-events: none; }
       h1 {
         margin: 0;
         font-size: clamp(4rem, 13.5vw, 11rem);
@@ -32,14 +32,39 @@
       }
       h1 span { display: block; }
       .hello { color: #c4f584; }
-      h1 .wave { display: inline-block; margin-left: .14em; font-size: .65em; vertical-align: .08em; letter-spacing: normal; }
+      h1 .wave { display: inline-block; margin-left: .14em; padding: 0; border: 0; background: none; font: inherit; font-size: .65em; vertical-align: .08em; letter-spacing: normal; cursor: pointer; pointer-events: auto; transform-origin: 70% 75%; }
+      .wave.is-waving { animation: wave .8s ease-in-out; }
+      @keyframes wave { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(22deg); } 40%, 80% { transform: rotate(-12deg); } }
       .greetings { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
       .greetings span { position: absolute; color: #c4f584; opacity: .23; white-space: nowrap; font-size: clamp(1.05rem, 2.4vw, 2rem); font-weight: 400; letter-spacing: -.03em; }
       .greetings span:nth-child(3n) { opacity: .13; }
       .greetings span:nth-child(4n) { color: #f1f3e9; }
+      .greetings span { pointer-events: auto; cursor: pointer; transition: opacity .18s; }
+      .greetings span:hover, .greetings span:focus-visible { opacity: .85; }
       .greetings::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 38% 50%, #101411ed 0%, #101411b3 35%, transparent 72%); }
       ::selection { background: #c4f584; color: #101411; }
       .mobile-greetings { display: none; }
+      .controls { margin-top: 32px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .shuffle { pointer-events: auto; color: #c4f584; background: #101411aa; border: 1px solid #c4f58440; border-radius: 999px; padding: 12px 18px; font: inherit; font-size: .82rem; cursor: pointer; }
+      .shuffle:hover { background: #c4f58418; border-color: #c4f58480; }
+      .hint { color: #a7b29e; font-size: .75rem; line-height: 1.6; }
+      button:focus-visible, .greetings span:focus-visible { outline: 2px solid #c4f584; outline-offset: 6px; }
+      dialog { width: min(360px, calc(100% - 40px)); padding: 34px 28px; border: 1px solid #c4f58440; border-radius: 22px; background: #182019; color: #f1f3e9; text-align: center; box-shadow: 0 24px 90px #0008; }
+      dialog::backdrop { background: #080d09b3; backdrop-filter: blur(8px); }
+      .dialog-close { position: absolute; right: 10px; top: 8px; min-width: 40px; min-height: 40px; border: 0; border-radius: 50%; background: none; color: #b4bcae; font-size: 24px; cursor: pointer; }
+      .dialog-greeting { margin: 14px 0 18px; font-size: 2.6rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
+      dialog h2 { font-size: 1rem; font-weight: 500; margin: 0 0 18px; }
+      .pronunciation-label { color: #a7b29e; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
+      #pronunciation { font-size: 1.1rem; margin-bottom: 0; }
+      .greeting-burst { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+      .greeting-burst span { position: absolute; color: #c4f584; white-space: nowrap; font-size: clamp(16px, 2vw, 24px); animation: greeting-burst 1.2s ease-out both; }
+      @keyframes greeting-burst { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--turn)) scale(1.1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .wave.is-waving { animation: none; }
+        .greetings span { transition: none; }
+        .greeting-burst span { animation: greeting-fade 1.2s both; left: var(--still-x) !important; top: var(--still-y) !important; }
+        @keyframes greeting-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+      }
       @media (max-width: 700px) {
         .desktop-greetings { display: none; }
         .mobile-greetings { display: block; }
@@ -50,7 +75,7 @@
     </style>
   </head>
   <body>
-    <div class="greetings desktop-greetings" aria-hidden="true">
+    <div class="greetings desktop-greetings" role="group" aria-label="Discover greetings in different languages">
       <span lang="en" style="left:-3%;top:-2.0%;transform:rotate(-15deg);font-size:16px;--mobile-size:12px">Hello</span>
       <span lang="hi" style="left:7.7%;top:1%;transform:rotate(2deg);font-size:27px;--mobile-size:16px">नमस्ते</span>
       <span lang="de" style="left:18.4%;top:0%;transform:rotate(-12deg);font-size:38px;--mobile-size:22px">Hallo</span>
@@ -233,25 +258,35 @@
       <span lang="hi" style="left:96.7%;top:98.4%;transform:rotate(-10deg);font-size:30px;--mobile-size:17px">नमस्ते</span>
     </div>
     <main>
-      <h1><span>Talha says</span><span class="hello">hi.<span class="wave" role="img" aria-label="Waving hand">👋</span></span></h1>
-
+      <h1><span>Talha says</span><span class="hello">hi.<button class="wave" type="button" aria-label="Wave back and release greetings">👋</button></span></h1>
+      <div class="controls"><button class="shuffle" type="button">↻ &nbsp; Shuffle the world</button><span class="hint">Tap a hello. Discover a language.</span></div>
     </main>
+    <dialog id="language-dialog" aria-labelledby="language-name" aria-describedby="pronunciation">
+      <button class="dialog-close" type="button" aria-label="Close language details">×</button>
+      <p class="dialog-greeting"></p>
+      <h2 id="language-name"></h2>
+      <p class="pronunciation-label">Approximate pronunciation</p>
+      <p id="pronunciation"></p>
+    </dialog>
     <script>
       // Give narrow screens their own scattered composition, using the actual text sizes.
       const mobileBackground = document.createElement('div');
       mobileBackground.className = 'greetings mobile-greetings';
-      mobileBackground.setAttribute('aria-hidden', 'true');
+      mobileBackground.setAttribute('role', 'group');
+      mobileBackground.setAttribute('aria-label', 'Discover greetings in different languages');
       document.body.append(mobileBackground);
       const greetings = [...document.querySelectorAll('.desktop-greetings span')];
+      const desktopBackground = document.querySelector('.desktop-greetings');
       const mobileScreen = matchMedia('(max-width: 700px)');
-      function scatterMobileGreetings() {
-        mobileBackground.replaceChildren();
-        if (!mobileScreen.matches) return;
-        let seed = 731;
+      let layoutSeed = 731;
+      let desktopShuffled = false;
+      function scatterGreetings(background, mobile) {
+        background.replaceChildren();
+        let seed = layoutSeed;
         const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-        const width = mobileBackground.clientWidth;
-        const height = mobileBackground.clientHeight;
-        const count = Math.min(70, Math.max(40, Math.round(width * height / 4600)));
+        const width = background.clientWidth;
+        const height = background.clientHeight;
+        const count = mobile ? Math.min(70, Math.max(40, Math.round(width * height / 4600))) : greetings.length;
         const shuffled = [...greetings];
         for (let i = shuffled.length - 1; i > 0; i--) {
           const j = Math.floor(random() * (i + 1));
@@ -261,19 +296,19 @@
         for (const original of shuffled.slice(0, count)) {
           const word = original.cloneNode(true);
           word.removeAttribute('style');
-          const size = 13 + random() * 8 + (word.lang === 'ur' ? 2 : 0);
+          const size = (mobile ? 13 : 18) + random() * (mobile ? 8 : 18) + (word.lang === 'ur' ? 2 : 0);
           const angle = (random() - .5) * 30;
           word.style.fontSize = `${size}px`;
           word.style.transform = `rotate(${angle}deg)`;
           word.style.visibility = 'hidden';
-          mobileBackground.append(word);
+          background.append(word);
           const bounds = word.getBoundingClientRect();
           let placed = false;
           for (let attempt = 0; attempt < 200; attempt++) {
             const x = 8 + random() * Math.max(0, width - bounds.width - 16);
             const y = 8 + random() * Math.max(0, height - bounds.height - 16);
             const box = { x, y, w: bounds.width, h: bounds.height };
-            if (occupied.some(b => x < b.x + b.w + 9 && x + box.w + 9 > b.x && y < b.y + b.h + 9 && y + box.h + 9 > b.y)) continue;
+            if (mobile && occupied.some(b => x < b.x + b.w + 9 && x + box.w + 9 > b.x && y < b.y + b.h + 9 && y + box.h + 9 > b.y)) continue;
             occupied.push(box);
             // Transform origin at the centre keeps the rotated word inside its measured box.
             word.style.left = `${x + (bounds.width - word.offsetWidth) / 2}px`;
@@ -285,6 +320,95 @@
           if (!placed) word.remove();
         }
       }
+      function scatterMobileGreetings() {
+        if (mobileScreen.matches) scatterGreetings(mobileBackground, true);
+        else {
+          mobileBackground.replaceChildren();
+          if (desktopShuffled) scatterGreetings(desktopBackground, false);
+        }
+      }
+      const languages = {
+        en: ['English', 'heh-LOH'], ar: ['Arabic', 'MAR-ha-ban'],
+        bn: ['Bengali', 'nuh-mosh-KAR'], de: ['German', 'HAH-loh'],
+        el: ['Greek', 'yah soo'], es: ['Spanish', 'OH-lah'],
+        fr: ['French', 'bohn-ZHOOR'], he: ['Hebrew', 'shah-LOHM'],
+        hi: ['Hindi', 'nuh-muh-STAY'], it: ['Italian', 'chow'],
+        ja: ['Japanese', 'kon-nee-chee-wah'], ko: ['Korean', 'an-nyeong-ha-se-yo'],
+        pt: ['Portuguese', 'oh-LAH'], sw: ['Swahili', 'JAHM-boh'],
+        th: ['Thai', 'sa-wat-dee'], tr: ['Turkish', 'mehr-ha-BAH'],
+        ur: ['Urdu', 'as-sa-LAA-mu a-LAI-kum'], zh: ['Mandarin Chinese', 'nǐ hǎo · nee how']
+      };
+      for (const greeting of greetings) {
+        greeting.setAttribute('role', 'button');
+        greeting.tabIndex = 0;
+        greeting.setAttribute('aria-label', `${greeting.textContent} — discover ${languages[greeting.lang][0]}`);
+      }
+      const languageDialog = document.querySelector('#language-dialog');
+      let lastGreeting;
+      function discoverLanguage(word) {
+        const [language, pronunciation] = languages[word.lang];
+        lastGreeting = word;
+        const display = languageDialog.querySelector('.dialog-greeting');
+        display.textContent = word.textContent;
+        display.lang = word.lang;
+        display.dir = word.dir || 'auto';
+        document.querySelector('#language-name').textContent = language;
+        document.querySelector('#pronunciation').textContent = pronunciation;
+        languageDialog.showModal();
+      }
+      for (const background of [desktopBackground, mobileBackground]) {
+        background.addEventListener('click', event => {
+          const word = event.target.closest('span[lang]');
+          if (word) discoverLanguage(word);
+        });
+        background.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            const word = event.target.closest('span[lang]');
+            if (word) { event.preventDefault(); discoverLanguage(word); }
+          }
+        });
+      }
+      languageDialog.querySelector('.dialog-close').addEventListener('click', () => languageDialog.close());
+      languageDialog.addEventListener('click', event => {
+        if (event.target !== languageDialog) return;
+        const box = languageDialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) languageDialog.close();
+      });
+      languageDialog.addEventListener('close', () => lastGreeting?.focus({ preventScroll: true }));
+      document.querySelector('.shuffle').addEventListener('click', () => {
+        layoutSeed = Math.floor(Math.random() * 4294967295);
+        if (mobileScreen.matches) scatterGreetings(mobileBackground, true);
+        else { desktopShuffled = true; scatterGreetings(desktopBackground, false); }
+      });
+      const waveButton = document.querySelector('.wave');
+      waveButton.addEventListener('click', () => {
+        waveButton.classList.remove('is-waving');
+        void waveButton.offsetWidth;
+        waveButton.classList.add('is-waving');
+        document.querySelector('.greeting-burst')?.remove();
+        const burst = document.createElement('div');
+        burst.className = 'greeting-burst';
+        burst.setAttribute('aria-hidden', 'true');
+        const origin = waveButton.getBoundingClientRect();
+        const burstWords = [...new Map(greetings.map(word => [word.lang, word])).values()];
+        burstWords.slice(0, 12).forEach((original, i) => {
+          const word = document.createElement('span');
+          word.textContent = original.textContent;
+          word.lang = original.lang;
+          word.dir = original.dir || 'auto';
+          const angle = i / 12 * Math.PI * 2;
+          word.style.left = `${origin.left + origin.width / 2}px`;
+          word.style.top = `${origin.top + origin.height / 2}px`;
+          word.style.setProperty('--dx', `${Math.cos(angle) * Math.min(innerWidth * .4, 260)}px`);
+          word.style.setProperty('--dy', `${Math.sin(angle) * 190}px`);
+          word.style.setProperty('--turn', `${(i % 2 ? 1 : -1) * 15}deg`);
+          word.style.setProperty('--still-x', `${12 + (i % 3) * 30}%`);
+          word.style.setProperty('--still-y', `${15 + Math.floor(i / 3) * 20}%`);
+          burst.append(word);
+        });
+        document.body.append(burst);
+        setTimeout(() => { burst.remove(); waveButton.classList.remove('is-waving'); }, 1400);
+      });
       let layoutFrame;
       addEventListener('resize', () => {
         cancelAnimationFrame(layoutFrame);
