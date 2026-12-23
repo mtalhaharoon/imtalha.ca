@@ -10,431 +10,601 @@
       :root { color-scheme: dark; }
       * { box-sizing: border-box; }
       body {
-        position: relative;
-        isolation: isolate;
-        margin: 0;
-        min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 28px;
+        position: relative; isolation: isolate; margin: 0; min-height: 100svh; overflow: hidden;
+        display: grid; place-items: center; padding: 28px;
         background: radial-gradient(ellipse at 75% 15%, #283827 0, transparent 55%), #101411;
-        color: #f1f3e9;
-        font-family: Inter, "Helvetica Neue", Arial, sans-serif;
-        -webkit-font-smoothing: antialiased;
+        color: #f1f3e9; font-family: Inter, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased;
       }
-      main { position: relative; z-index: 1; width: min(100%, 1200px); padding-block: 100px; pointer-events: none; }
-      h1 {
-        margin: 0;
-        font-size: clamp(4rem, 13.5vw, 11rem);
-        font-weight: 600;
-        line-height: .94;
-        letter-spacing: -.075em;
-      }
+      main { position: relative; z-index: 1; width: min(100%, 1200px); pointer-events: none; }
+      h1 { margin: 0; width: fit-content; font-size: clamp(4rem, 13.5vw, 11rem); font-weight: 600; line-height: .94; letter-spacing: -.075em; }
       h1 span { display: block; }
       .hello { color: #c4f584; }
-      h1 .wave { display: inline-block; margin-left: .14em; padding: 0; border: 0; background: none; font: inherit; font-size: .65em; vertical-align: .08em; letter-spacing: normal; cursor: pointer; pointer-events: auto; transform-origin: 70% 75%; }
+      .wave { display: inline-block; margin-left: .14em; padding: 0; border: 0; background: none; font: inherit; font-size: .65em; vertical-align: .08em; letter-spacing: normal; cursor: pointer; pointer-events: auto; transform-origin: 70% 75%; }
       .wave.is-waving { animation: wave .8s ease-in-out; }
       @keyframes wave { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(22deg); } 40%, 80% { transform: rotate(-12deg); } }
-      .greetings { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-      .greetings span { position: absolute; color: #c4f584; opacity: .23; white-space: nowrap; font-size: clamp(1.05rem, 2.4vw, 2rem); font-weight: 400; letter-spacing: -.03em; }
-      .greetings span:nth-child(3n) { opacity: .13; }
-      .greetings span:nth-child(4n) { color: #f1f3e9; }
-      .greetings span { pointer-events: auto; cursor: help; transition: opacity .18s; }
-      .greetings span:hover, .greetings span:focus-visible { opacity: .85; }
-      .greetings::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 38% 50%, #101411ed 0%, #101411b3 35%, transparent 72%); }
+      #flow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+      .node {
+        position: absolute; z-index: 2; left: 0; top: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: #f1f3e9;
+        font: 500 14px/1.25 Inter, "Helvetica Neue", Arial, sans-serif; text-align: center;
+        cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      .node canvas { display: block; margin: 0 auto; transition: transform .2s; }
+      .node:hover canvas { transform: scale(1.08); }
+      .node:active canvas { transform: scale(.95); }
+      .node.dragging { cursor: grabbing; z-index: 3; }
+      .node b { display: block; width: fit-content; margin: 2px auto 0; padding: 0 6px; border-radius: 6px; background: #131814; font-weight: 500; }
+      .node small { display: block; width: fit-content; margin: 0 auto; padding: 0 6px; border-radius: 6px; background: #131814; font-size: 12px; font-weight: 400; color: #aeb8a5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .node.broken small { color: #ffb3a7; }
+      #fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+      .speech { position: absolute; z-index: 5; left: 0; top: 0; max-width: 230px; padding: 10px 14px; border-radius: 12px; background: #f1f3e9; color: #101411; font-size: 14px; line-height: 1.35; pointer-events: none; }
+      .help { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #aeb8a5; font-size: 13px; pointer-events: none; }
+      .help p { margin: 0; }
+      .help button { pointer-events: auto; min-height: 32px; padding: 4px 12px; border: 1px solid #f1f3e933; border-radius: 8px; background: #182019; color: inherit; font: inherit; cursor: pointer; }
+      .help button:hover { color: #f1f3e9; }
+      button:focus-visible { outline: 2px solid #c4f584; outline-offset: 4px; }
       ::selection { background: #c4f584; color: #101411; }
-      .mobile-greetings { display: none; }
-      button:focus-visible, .greetings span:focus-visible { outline: 2px solid #c4f584; outline-offset: 6px; }
-      .language-tooltip { position: fixed; z-index: 5; width: min(230px, calc(100% - 24px)); padding: 20px; border: 1px solid #c4f58440; border-radius: 16px; background: #182019; color: #f1f3e9; text-align: center; box-shadow: 0 12px 45px #0008; }
-      .tooltip-greeting { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
-      #language-name { font-size: .85rem; font-weight: 500; margin: 0 0 16px; }
-      #pronunciation { font-size: 1rem; margin: 0; }
-      .greeting-burst { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-      .greeting-burst span { position: absolute; color: #c4f584; white-space: nowrap; font-size: clamp(16px, 2vw, 24px); animation: greeting-burst 1.2s ease-out both; }
-      @keyframes greeting-burst { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--turn)) scale(1.1); } }
-      @media (prefers-reduced-motion: reduce) {
-        .wave.is-waving { animation: none; }
-        .greetings span { transition: none; }
-        .greeting-burst span { animation: greeting-fade 1.2s both; left: var(--still-x) !important; top: var(--still-y) !important; }
-        @keyframes greeting-fade { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
-      }
+      .tip { position: fixed; z-index: 5; width: 200px; padding: 16px; border: 1px solid #c4f58440; border-radius: 14px; background: #182019; text-align: center; box-shadow: 0 12px 45px #0008; pointer-events: none; }
+      .tip p { margin: 0; font-size: .9rem; }
+      .tip .word { font-size: 1.6rem; line-height: 1.35; color: #c4f584; }
+      .tip .name { margin: 4px 0 8px; color: #aeb8a5; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       @media (max-width: 700px) {
-        .desktop-greetings { display: none; }
-        .mobile-greetings { display: block; }
+        .node { font-size: 13px; }
+        .node.quiet small { display: none; }
       }
-      @media (max-width: 480px) {
-        h1 { font-size: clamp(3rem, 12vw, 5rem); }
-      }
+      @media (max-width: 480px) { h1 { font-size: clamp(3rem, 12vw, 5rem); } }
+      @media (prefers-reduced-motion: reduce) { .wave.is-waving { animation: none; } .node canvas { transition: none; } }
     </style>
   </head>
   <body>
-    <div class="greetings desktop-greetings" role="group" aria-label="Discover greetings in different languages">
-      <span lang="en" style="left:-3%;top:-2.0%;transform:rotate(-15deg);font-size:16px;--mobile-size:12px">Hello</span>
-      <span lang="hi" style="left:7.7%;top:1%;transform:rotate(2deg);font-size:27px;--mobile-size:16px">नमस्ते</span>
-      <span lang="de" style="left:18.4%;top:0%;transform:rotate(-12deg);font-size:38px;--mobile-size:22px">Hallo</span>
-      <span lang="es" style="left:24.1%;top:-1%;transform:rotate(5deg);font-size:26px;--mobile-size:15px">Hola</span>
-      <span lang="ur" dir="rtl" style="left:34.8%;top:-2%;transform:rotate(-9deg);font-size:41px;--mobile-size:24px">السلام علیکم</span>
-      <span lang="th" style="left:40.5%;top:1%;transform:rotate(8deg);font-size:25px;--mobile-size:14px">สวัสดี</span>
-      <span lang="ko" style="left:51.2%;top:0%;transform:rotate(-6deg);font-size:36px;--mobile-size:21px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:61.9%;top:-1%;transform:rotate(11deg);font-size:24px;--mobile-size:14px">שלום</span>
-      <span lang="ja" style="left:67.6%;top:-2%;transform:rotate(-3deg);font-size:35px;--mobile-size:20px">こんにちは</span>
-      <span lang="zh" style="left:78.3%;top:1%;transform:rotate(14deg);font-size:23px;--mobile-size:13px">你好</span>
-      <span lang="tr" style="left:84%;top:0%;transform:rotate(0deg);font-size:34px;--mobile-size:20px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:94.7%;top:-1%;transform:rotate(-14deg);font-size:26px;--mobile-size:15px">السلام علیکم</span>
-      <span lang="he" dir="rtl" style="left:0%;top:5.1%;transform:rotate(3deg);font-size:33px;--mobile-size:19px">שלום</span>
-      <span lang="ja" style="left:5.7%;top:8.1%;transform:rotate(-11deg);font-size:21px;--mobile-size:12px">こんにちは</span>
-      <span lang="zh" style="left:16.4%;top:7.1%;transform:rotate(6deg);font-size:32px;--mobile-size:19px">你好</span>
-      <span lang="tr" style="left:27.1%;top:6.1%;transform:rotate(-8deg);font-size:20px;--mobile-size:12px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:32.8%;top:5.1%;transform:rotate(9deg);font-size:35px;--mobile-size:20px">السلام علیکم</span>
-      <span lang="pt" style="left:43.5%;top:8.1%;transform:rotate(-5deg);font-size:19px;--mobile-size:12px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:49.2%;top:7.1%;transform:rotate(12deg);font-size:30px;--mobile-size:17px">مرحبًا</span>
-      <span lang="it" style="left:59.9%;top:6.1%;transform:rotate(-2deg);font-size:18px;--mobile-size:12px">Ciao</span>
-      <span lang="bn" style="left:70.6%;top:5.1%;transform:rotate(15deg);font-size:29px;--mobile-size:17px">নমস্কার</span>
-      <span lang="fr" style="left:76.3%;top:8.1%;transform:rotate(1deg);font-size:17px;--mobile-size:12px">Bonjour</span>
-      <span lang="sw" style="left:87%;top:7.1%;transform:rotate(-13deg);font-size:28px;--mobile-size:16px">Jambo</span>
-      <span lang="en" style="left:92.7%;top:6.1%;transform:rotate(4deg);font-size:16px;--mobile-size:12px">Hello</span>
-      <span lang="it" style="left:-2%;top:12.2%;transform:rotate(-10deg);font-size:27px;--mobile-size:16px">Ciao</span>
-      <span lang="bn" style="left:8.7%;top:15.2%;transform:rotate(7deg);font-size:38px;--mobile-size:22px">নমস্কার</span>
-      <span lang="fr" style="left:14.4%;top:14.2%;transform:rotate(-7deg);font-size:26px;--mobile-size:15px">Bonjour</span>
-      <span lang="sw" style="left:25.1%;top:13.2%;transform:rotate(10deg);font-size:37px;--mobile-size:21px">Jambo</span>
-      <span lang="ur" dir="rtl" style="left:35.8%;top:12.2%;transform:rotate(-4deg);font-size:29px;--mobile-size:17px">السلام علیکم</span>
-      <span lang="hi" style="left:41.5%;top:15.2%;transform:rotate(13deg);font-size:36px;--mobile-size:21px">नमस्ते</span>
-      <span lang="de" style="left:52.2%;top:14.2%;transform:rotate(-1deg);font-size:24px;--mobile-size:14px">Hallo</span>
-      <span lang="es" style="left:57.9%;top:13.2%;transform:rotate(-15deg);font-size:35px;--mobile-size:20px">Hola</span>
-      <span lang="el" style="left:68.6%;top:12.2%;transform:rotate(2deg);font-size:23px;--mobile-size:13px">Γεια σου</span>
-      <span lang="th" style="left:79.3%;top:15.2%;transform:rotate(-12deg);font-size:34px;--mobile-size:20px">สวัสดี</span>
-      <span lang="ko" style="left:85%;top:14.2%;transform:rotate(5deg);font-size:22px;--mobile-size:13px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:95.7%;top:13.2%;transform:rotate(-9deg);font-size:33px;--mobile-size:19px">שלום</span>
-      <span lang="es" style="left:1%;top:19.3%;transform:rotate(8deg);font-size:21px;--mobile-size:12px">Hola</span>
-      <span lang="el" style="left:6.7%;top:22.3%;transform:rotate(-6deg);font-size:32px;--mobile-size:19px">Γεια σου</span>
-      <span lang="th" style="left:17.4%;top:21.3%;transform:rotate(11deg);font-size:20px;--mobile-size:12px">สวัสดี</span>
-      <span lang="ko" style="left:23.1%;top:20.3%;transform:rotate(-3deg);font-size:31px;--mobile-size:18px">안녕하세요</span>
-      
-      <span lang="ja" style="left:44.5%;top:22.3%;transform:rotate(0deg);font-size:30px;--mobile-size:17px">こんにちは</span>
-      <span lang="zh" style="left:50.2%;top:21.3%;transform:rotate(-14deg);font-size:18px;--mobile-size:12px">你好</span>
-      <span lang="tr" style="left:60.9%;top:20.3%;transform:rotate(3deg);font-size:29px;--mobile-size:17px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:66.6%;top:19.3%;transform:rotate(-11deg);font-size:21px;--mobile-size:12px">السلام علیکم</span>
-      <span lang="pt" style="left:77.3%;top:22.3%;transform:rotate(6deg);font-size:28px;--mobile-size:16px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:88%;top:21.3%;transform:rotate(-8deg);font-size:16px;--mobile-size:12px">مرحبًا</span>
-      <span lang="it" style="left:93.7%;top:20.3%;transform:rotate(9deg);font-size:27px;--mobile-size:16px">Ciao</span>
-      <span lang="tr" style="left:-1%;top:26.4%;transform:rotate(-5deg);font-size:38px;--mobile-size:22px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:9.7%;top:29.4%;transform:rotate(12deg);font-size:30px;--mobile-size:17px">السلام علیکم</span>
-      <span lang="pt" style="left:15.4%;top:28.4%;transform:rotate(-2deg);font-size:37px;--mobile-size:21px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:26.1%;top:27.4%;transform:rotate(15deg);font-size:25px;--mobile-size:14px">مرحبًا</span>
-      <span lang="ur" dir="rtl" style="left:31.8%;top:26.4%;transform:rotate(1deg);font-size:40px;--mobile-size:23px">السلام علیکم</span>
-      <span lang="bn" style="left:42.5%;top:29.4%;transform:rotate(-13deg);font-size:24px;--mobile-size:14px">নমস্কার</span>
-      <span lang="fr" style="left:53.2%;top:28.4%;transform:rotate(4deg);font-size:35px;--mobile-size:20px">Bonjour</span>
-      <span lang="sw" style="left:58.9%;top:27.4%;transform:rotate(-10deg);font-size:23px;--mobile-size:13px">Jambo</span>
-      <span lang="en" style="left:69.6%;top:26.4%;transform:rotate(7deg);font-size:34px;--mobile-size:20px">Hello</span>
-      <span lang="hi" style="left:75.3%;top:29.4%;transform:rotate(-7deg);font-size:22px;--mobile-size:13px">नमस्ते</span>
-      <span lang="de" style="left:86%;top:28.4%;transform:rotate(10deg);font-size:33px;--mobile-size:19px">Hallo</span>
-      <span lang="es" style="left:96.7%;top:27.4%;transform:rotate(-4deg);font-size:21px;--mobile-size:12px">Hola</span>
-      <span lang="sw" style="left:-3%;top:33.5%;transform:rotate(13deg);font-size:32px;--mobile-size:19px">Jambo</span>
-      <span lang="en" style="left:7.7%;top:36.5%;transform:rotate(-1deg);font-size:20px;--mobile-size:12px">Hello</span>
-      <span lang="hi" style="left:18.4%;top:35.5%;transform:rotate(-15deg);font-size:31px;--mobile-size:18px">नमस्ते</span>
-      <span lang="de" style="left:24.1%;top:34.5%;transform:rotate(2deg);font-size:19px;--mobile-size:12px">Hallo</span>
-      <span lang="ur" dir="rtl" style="left:34.8%;top:33.5%;transform:rotate(-12deg);font-size:34px;--mobile-size:20px">السلام علیکم</span>
-      <span lang="el" style="left:40.5%;top:36.5%;transform:rotate(5deg);font-size:18px;--mobile-size:12px">Γεια σου</span>
-      <span lang="th" style="left:51.2%;top:35.5%;transform:rotate(-9deg);font-size:29px;--mobile-size:17px">สวัสดี</span>
-      <span lang="ko" style="left:61.9%;top:34.5%;transform:rotate(8deg);font-size:17px;--mobile-size:12px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:67.6%;top:33.5%;transform:rotate(-6deg);font-size:28px;--mobile-size:16px">שלום</span>
-      <span lang="ja" style="left:78.3%;top:36.5%;transform:rotate(11deg);font-size:16px;--mobile-size:12px">こんにちは</span>
-      <span lang="zh" style="left:84%;top:35.5%;transform:rotate(-3deg);font-size:27px;--mobile-size:16px">你好</span>
-      <span lang="tr" style="left:94.7%;top:34.5%;transform:rotate(14deg);font-size:38px;--mobile-size:22px">Merhaba</span>
-      <span lang="ko" style="left:0%;top:40.6%;transform:rotate(0deg);font-size:26px;--mobile-size:15px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:5.7%;top:43.6%;transform:rotate(-14deg);font-size:37px;--mobile-size:21px">שלום</span>
-      <span lang="ja" style="left:16.4%;top:42.6%;transform:rotate(3deg);font-size:25px;--mobile-size:14px">こんにちは</span>
-      <span lang="zh" style="left:27.1%;top:41.6%;transform:rotate(-11deg);font-size:36px;--mobile-size:21px">你好</span>
-      <span lang="ur" dir="rtl" style="left:32.8%;top:40.6%;transform:rotate(6deg);font-size:28px;--mobile-size:16px">السلام علیکم</span>
-      
-      <span lang="pt" style="left:49.2%;top:42.6%;transform:rotate(9deg);font-size:23px;--mobile-size:13px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:59.9%;top:41.6%;transform:rotate(-5deg);font-size:34px;--mobile-size:20px">مرحبًا</span>
-      <span lang="it" style="left:70.6%;top:40.6%;transform:rotate(12deg);font-size:22px;--mobile-size:13px">Ciao</span>
-      <span lang="bn" style="left:76.3%;top:43.6%;transform:rotate(-2deg);font-size:33px;--mobile-size:19px">নমস্কার</span>
-      <span lang="fr" style="left:87%;top:42.6%;transform:rotate(15deg);font-size:21px;--mobile-size:12px">Bonjour</span>
-      <span lang="sw" style="left:92.7%;top:41.6%;transform:rotate(1deg);font-size:32px;--mobile-size:19px">Jambo</span>
-      <span lang="ar" dir="rtl" style="left:-2%;top:47.7%;transform:rotate(-13deg);font-size:20px;--mobile-size:12px">مرحبًا</span>
-      <span lang="it" style="left:8.7%;top:50.7%;transform:rotate(4deg);font-size:31px;--mobile-size:18px">Ciao</span>
-      <span lang="bn" style="left:14.4%;top:49.7%;transform:rotate(-10deg);font-size:19px;--mobile-size:12px">নমস্কার</span>
-      <span lang="fr" style="left:25.1%;top:48.7%;transform:rotate(7deg);font-size:30px;--mobile-size:17px">Bonjour</span>
-      <span lang="ur" dir="rtl" style="left:35.8%;top:47.7%;transform:rotate(-7deg);font-size:22px;--mobile-size:13px">السلام علیکم</span>
-      <span lang="en" style="left:41.5%;top:50.7%;transform:rotate(10deg);font-size:29px;--mobile-size:17px">Hello</span>
-      <span lang="hi" style="left:52.2%;top:49.7%;transform:rotate(-4deg);font-size:17px;--mobile-size:12px">नमस्ते</span>
-      <span lang="de" style="left:57.9%;top:48.7%;transform:rotate(13deg);font-size:28px;--mobile-size:16px">Hallo</span>
-      <span lang="es" style="left:68.6%;top:47.7%;transform:rotate(-1deg);font-size:16px;--mobile-size:12px">Hola</span>
-      <span lang="el" style="left:79.3%;top:50.7%;transform:rotate(-15deg);font-size:27px;--mobile-size:16px">Γεια σου</span>
-      <span lang="th" style="left:85%;top:49.7%;transform:rotate(2deg);font-size:38px;--mobile-size:22px">สวัสดี</span>
-      <span lang="ko" style="left:95.7%;top:48.7%;transform:rotate(-12deg);font-size:26px;--mobile-size:15px">안녕하세요</span>
-      <span lang="de" style="left:1%;top:54.8%;transform:rotate(5deg);font-size:37px;--mobile-size:21px">Hallo</span>
-      <span lang="es" style="left:6.7%;top:57.8%;transform:rotate(-9deg);font-size:25px;--mobile-size:14px">Hola</span>
-      <span lang="el" style="left:17.4%;top:56.8%;transform:rotate(8deg);font-size:36px;--mobile-size:21px">Γεια σου</span>
-      <span lang="th" style="left:23.1%;top:55.8%;transform:rotate(-6deg);font-size:24px;--mobile-size:14px">สวัสดี</span>
-      <span lang="ur" dir="rtl" style="left:33.8%;top:54.8%;transform:rotate(11deg);font-size:39px;--mobile-size:23px">السلام علیکم</span>
-      <span lang="he" dir="rtl" style="left:44.5%;top:57.8%;transform:rotate(-3deg);font-size:23px;--mobile-size:13px">שלום</span>
-      <span lang="ja" style="left:50.2%;top:56.8%;transform:rotate(14deg);font-size:34px;--mobile-size:20px">こんにちは</span>
-      <span lang="zh" style="left:60.9%;top:55.8%;transform:rotate(0deg);font-size:22px;--mobile-size:13px">你好</span>
-      <span lang="tr" style="left:66.6%;top:54.8%;transform:rotate(-14deg);font-size:33px;--mobile-size:19px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:77.3%;top:57.8%;transform:rotate(3deg);font-size:25px;--mobile-size:14px">السلام علیکم</span>
-      <span lang="pt" style="left:88%;top:56.8%;transform:rotate(-11deg);font-size:32px;--mobile-size:19px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:93.7%;top:55.8%;transform:rotate(6deg);font-size:20px;--mobile-size:12px">مرحبًا</span>
-      <span lang="zh" style="left:-1%;top:61.9%;transform:rotate(-8deg);font-size:31px;--mobile-size:18px">你好</span>
-      <span lang="tr" style="left:9.7%;top:64.9%;transform:rotate(9deg);font-size:19px;--mobile-size:12px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:15.4%;top:63.9%;transform:rotate(-5deg);font-size:34px;--mobile-size:20px">السلام علیکم</span>
-      <span lang="pt" style="left:26.1%;top:62.9%;transform:rotate(12deg);font-size:18px;--mobile-size:12px">Olá</span>
-      <span lang="ur" dir="rtl" style="left:31.8%;top:61.9%;transform:rotate(-2deg);font-size:33px;--mobile-size:19px">السلام علیکم</span>
-      <span lang="it" style="left:42.5%;top:64.9%;transform:rotate(15deg);font-size:17px;--mobile-size:12px">Ciao</span>
-      <span lang="bn" style="left:53.2%;top:63.9%;transform:rotate(1deg);font-size:28px;--mobile-size:16px">নমস্কার</span>
-      <span lang="fr" style="left:58.9%;top:62.9%;transform:rotate(-13deg);font-size:16px;--mobile-size:12px">Bonjour</span>
-      <span lang="sw" style="left:69.6%;top:61.9%;transform:rotate(4deg);font-size:27px;--mobile-size:16px">Jambo</span>
-      <span lang="en" style="left:75.3%;top:64.9%;transform:rotate(-10deg);font-size:38px;--mobile-size:22px">Hello</span>
-      <span lang="hi" style="left:86%;top:63.9%;transform:rotate(7deg);font-size:26px;--mobile-size:15px">नमस्ते</span>
-      <span lang="de" style="left:96.7%;top:62.9%;transform:rotate(-7deg);font-size:37px;--mobile-size:21px">Hallo</span>
-      <span lang="fr" style="left:-3%;top:69.0%;transform:rotate(10deg);font-size:25px;--mobile-size:14px">Bonjour</span>
-      <span lang="sw" style="left:7.7%;top:72%;transform:rotate(-4deg);font-size:36px;--mobile-size:21px">Jambo</span>
-      <span lang="en" style="left:18.4%;top:71%;transform:rotate(13deg);font-size:24px;--mobile-size:14px">Hello</span>
-      <span lang="hi" style="left:24.1%;top:70%;transform:rotate(-1deg);font-size:35px;--mobile-size:20px">नमस्ते</span>
-      
-      <span lang="es" style="left:40.5%;top:72%;transform:rotate(2deg);font-size:34px;--mobile-size:20px">Hola</span>
-      <span lang="el" style="left:51.2%;top:71%;transform:rotate(-12deg);font-size:22px;--mobile-size:13px">Γεια σου</span>
-      <span lang="th" style="left:61.9%;top:70%;transform:rotate(5deg);font-size:33px;--mobile-size:19px">สวัสดี</span>
-      <span lang="ko" style="left:67.6%;top:69%;transform:rotate(-9deg);font-size:21px;--mobile-size:12px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:78.3%;top:72%;transform:rotate(8deg);font-size:32px;--mobile-size:19px">שלום</span>
-      <span lang="ja" style="left:84%;top:71%;transform:rotate(-6deg);font-size:20px;--mobile-size:12px">こんにちは</span>
-      <span lang="zh" style="left:94.7%;top:70%;transform:rotate(11deg);font-size:31px;--mobile-size:18px">你好</span>
-      <span lang="th" style="left:0%;top:76.1%;transform:rotate(-3deg);font-size:19px;--mobile-size:12px">สวัสดี</span>
-      <span lang="ko" style="left:5.7%;top:79.1%;transform:rotate(14deg);font-size:30px;--mobile-size:17px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:16.4%;top:78.1%;transform:rotate(0deg);font-size:18px;--mobile-size:12px">שלום</span>
-      <span lang="ja" style="left:27.1%;top:77.1%;transform:rotate(-14deg);font-size:29px;--mobile-size:17px">こんにちは</span>
-      <span lang="ur" dir="rtl" style="left:32.8%;top:76.1%;transform:rotate(3deg);font-size:21px;--mobile-size:12px">السلام علیکم</span>
-      <span lang="tr" style="left:43.5%;top:79.1%;transform:rotate(-11deg);font-size:28px;--mobile-size:16px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:49.2%;top:78.1%;transform:rotate(6deg);font-size:20px;--mobile-size:12px">السلام علیکم</span>
-      <span lang="pt" style="left:59.9%;top:77.1%;transform:rotate(-8deg);font-size:27px;--mobile-size:16px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:70.6%;top:76.1%;transform:rotate(9deg);font-size:38px;--mobile-size:22px">مرحبًا</span>
-      <span lang="it" style="left:76.3%;top:79.1%;transform:rotate(-5deg);font-size:26px;--mobile-size:15px">Ciao</span>
-      <span lang="bn" style="left:87%;top:78.1%;transform:rotate(12deg);font-size:37px;--mobile-size:21px">নমস্কার</span>
-      <span lang="fr" style="left:92.7%;top:77.1%;transform:rotate(-2deg);font-size:25px;--mobile-size:14px">Bonjour</span>
-      <span lang="pt" style="left:-2%;top:83.2%;transform:rotate(15deg);font-size:36px;--mobile-size:21px">Olá</span>
-      <span lang="ar" dir="rtl" style="left:8.7%;top:86.2%;transform:rotate(1deg);font-size:24px;--mobile-size:14px">مرحبًا</span>
-      <span lang="it" style="left:14.4%;top:85.2%;transform:rotate(-13deg);font-size:35px;--mobile-size:20px">Ciao</span>
-      <span lang="bn" style="left:25.1%;top:84.2%;transform:rotate(4deg);font-size:23px;--mobile-size:13px">নমস্কার</span>
-      <span lang="ur" dir="rtl" style="left:35.8%;top:83.2%;transform:rotate(-10deg);font-size:38px;--mobile-size:22px">السلام علیکم</span>
-      <span lang="sw" style="left:41.5%;top:86.2%;transform:rotate(7deg);font-size:22px;--mobile-size:13px">Jambo</span>
-      <span lang="en" style="left:52.2%;top:85.2%;transform:rotate(-7deg);font-size:33px;--mobile-size:19px">Hello</span>
-      <span lang="hi" style="left:57.9%;top:84.2%;transform:rotate(10deg);font-size:21px;--mobile-size:12px">नमस्ते</span>
-      <span lang="de" style="left:68.6%;top:83.2%;transform:rotate(-4deg);font-size:32px;--mobile-size:19px">Hallo</span>
-      <span lang="es" style="left:79.3%;top:86.2%;transform:rotate(13deg);font-size:20px;--mobile-size:12px">Hola</span>
-      <span lang="el" style="left:85%;top:85.2%;transform:rotate(-1deg);font-size:31px;--mobile-size:18px">Γεια σου</span>
-      <span lang="th" style="left:95.7%;top:84.2%;transform:rotate(-15deg);font-size:19px;--mobile-size:12px">สวัสดี</span>
-      <span lang="hi" style="left:1%;top:90.3%;transform:rotate(2deg);font-size:30px;--mobile-size:17px">नमस्ते</span>
-      <span lang="de" style="left:6.7%;top:93.3%;transform:rotate(-12deg);font-size:18px;--mobile-size:12px">Hallo</span>
-      <span lang="es" style="left:17.4%;top:92.3%;transform:rotate(5deg);font-size:29px;--mobile-size:17px">Hola</span>
-      <span lang="el" style="left:23.1%;top:91.3%;transform:rotate(-9deg);font-size:17px;--mobile-size:12px">Γεια σου</span>
-      <span lang="ur" dir="rtl" style="left:33.8%;top:90.3%;transform:rotate(8deg);font-size:32px;--mobile-size:19px">السلام علیکم</span>
-      <span lang="ko" style="left:44.5%;top:93.3%;transform:rotate(-6deg);font-size:16px;--mobile-size:12px">안녕하세요</span>
-      <span lang="he" dir="rtl" style="left:50.2%;top:92.3%;transform:rotate(11deg);font-size:27px;--mobile-size:16px">שלום</span>
-      <span lang="ja" style="left:60.9%;top:91.3%;transform:rotate(-3deg);font-size:38px;--mobile-size:22px">こんにちは</span>
-      <span lang="zh" style="left:66.6%;top:90.3%;transform:rotate(14deg);font-size:26px;--mobile-size:15px">你好</span>
-      <span lang="tr" style="left:77.3%;top:93.3%;transform:rotate(0deg);font-size:37px;--mobile-size:21px">Merhaba</span>
-      <span lang="ur" dir="rtl" style="left:88%;top:92.3%;transform:rotate(-14deg);font-size:29px;--mobile-size:17px">السلام علیکم</span>
-      <span lang="pt" style="left:93.7%;top:91.3%;transform:rotate(3deg);font-size:36px;--mobile-size:21px">Olá</span>
-      <span lang="ja" style="left:-1%;top:97.4%;transform:rotate(-11deg);font-size:24px;--mobile-size:14px">こんにちは</span>
-      <span lang="zh" style="left:9.7%;top:100.4%;transform:rotate(6deg);font-size:35px;--mobile-size:20px">你好</span>
-      <span lang="tr" style="left:15.4%;top:99.4%;transform:rotate(-8deg);font-size:23px;--mobile-size:13px">Merhaba</span>
-      
-      <span lang="ur" dir="rtl" style="left:31.8%;top:97.4%;transform:rotate(-5deg);font-size:26px;--mobile-size:15px">السلام علیکم</span>
-      <span lang="ar" dir="rtl" style="left:42.5%;top:100.4%;transform:rotate(12deg);font-size:33px;--mobile-size:19px">مرحبًا</span>
-      <span lang="it" style="left:53.2%;top:99.4%;transform:rotate(-2deg);font-size:21px;--mobile-size:12px">Ciao</span>
-      <span lang="bn" style="left:58.9%;top:98.4%;transform:rotate(15deg);font-size:32px;--mobile-size:19px">নমস্কার</span>
-      <span lang="fr" style="left:69.6%;top:97.4%;transform:rotate(1deg);font-size:20px;--mobile-size:12px">Bonjour</span>
-      <span lang="sw" style="left:75.3%;top:100.4%;transform:rotate(-13deg);font-size:31px;--mobile-size:18px">Jambo</span>
-      <span lang="en" style="left:86%;top:99.4%;transform:rotate(4deg);font-size:19px;--mobile-size:12px">Hello</span>
-      <span lang="hi" style="left:96.7%;top:98.4%;transform:rotate(-10deg);font-size:30px;--mobile-size:17px">नमस्ते</span>
-    </div>
+    <canvas id="flow" aria-hidden="true"></canvas>
     <main>
-      <h1><span>Talha says</span><span class="hello">hi.<button class="wave" type="button" aria-label="Wave back and release greetings">👋</button></span></h1>
+      <h1><span>Talha says</span><span class="hello">hi.<button class="wave" type="button" aria-label="Wave back and send more greetings">👋</button></span></h1>
     </main>
-    <div id="language-tooltip" class="language-tooltip" role="tooltip" hidden>
-      <p class="tooltip-greeting"></p>
-      <p id="language-name"></p>
-      <p id="pronunciation"></p>
-    </div>
+    <div class="help"><p>Click anything. Drag it around too.</p><button id="pause" type="button">Pause</button></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="speech" hidden></div>
+    <div class="tip" hidden><p class="word"></p><p class="name"></p><p class="say"></p></div>
+    <p class="sr" role="status"></p>
     <script>
-      // Give narrow screens their own scattered composition, using the actual text sizes.
-      const mobileBackground = document.createElement('div');
-      mobileBackground.className = 'greetings mobile-greetings';
-      mobileBackground.setAttribute('role', 'group');
-      mobileBackground.setAttribute('aria-label', 'Discover greetings in different languages');
-      document.body.append(mobileBackground);
-      const greetings = [...document.querySelectorAll('.desktop-greetings span')];
-      const desktopBackground = document.querySelector('.desktop-greetings');
-      const mobileScreen = matchMedia('(max-width: 700px)');
-      let layoutSeed = 731;
-      function scatterGreetings(background, mobile) {
-        background.replaceChildren();
-        let seed = layoutSeed;
-        const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-        const width = background.clientWidth;
-        const height = background.clientHeight;
-        const count = mobile ? Math.min(70, Math.max(40, Math.round(width * height / 4600))) : greetings.length;
-        const shuffled = [...greetings];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        const occupied = [];
-        for (const original of shuffled.slice(0, count)) {
-          const word = original.cloneNode(true);
-          word.removeAttribute('style');
-          const size = (mobile ? 13 : 18) + random() * (mobile ? 8 : 18) + (word.lang === 'ur' ? 2 : 0);
-          const angle = (random() - .5) * 30;
-          word.style.fontSize = `${size}px`;
-          word.style.transform = `rotate(${angle}deg)`;
-          word.style.visibility = 'hidden';
-          background.append(word);
-          const bounds = word.getBoundingClientRect();
-          let placed = false;
-          for (let attempt = 0; attempt < 200; attempt++) {
-            const x = 8 + random() * Math.max(0, width - bounds.width - 16);
-            const y = 8 + random() * Math.max(0, height - bounds.height - 16);
-            const box = { x, y, w: bounds.width, h: bounds.height };
-            if (mobile && occupied.some(b => x < b.x + b.w + 9 && x + box.w + 9 > b.x && y < b.y + b.h + 9 && y + box.h + 9 > b.y)) continue;
-            occupied.push(box);
-            // Transform origin at the centre keeps the rotated word inside its measured box.
-            word.style.left = `${x + (bounds.width - word.offsetWidth) / 2}px`;
-            word.style.top = `${y + (bounds.height - word.offsetHeight) / 2}px`;
-            word.style.visibility = 'visible';
-            placed = true;
-            break;
-          }
-          if (!placed) word.remove();
-        }
-      }
-      function scatterMobileGreetings() {
-        if (mobileScreen.matches) scatterGreetings(mobileBackground, true);
-        else {
-          mobileBackground.replaceChildren();
-        }
-      }
-      const languages = {
-        en: ['English', 'heh-LOH'], ar: ['Arabic', 'MAR-ha-ban'],
-        bn: ['Bengali', 'nuh-mosh-KAR'], de: ['German', 'HAH-loh'],
-        el: ['Greek', 'yah soo'], es: ['Spanish', 'OH-lah'],
-        fr: ['French', 'bohn-ZHOOR'], he: ['Hebrew', 'shah-LOHM'],
-        hi: ['Hindi', 'nuh-muh-STAY'], it: ['Italian', 'chow'],
-        ja: ['Japanese', 'kon-nee-chee-wah'], ko: ['Korean', 'an-nyeong-ha-se-yo'],
-        pt: ['Portuguese', 'oh-LAH'], sw: ['Swahili', 'JAHM-boh'],
-        th: ['Thai', 'sa-wat-dee'], tr: ['Turkish', 'mehr-ha-BAH'],
-        ur: ['Urdu', 'as-sa-LAA-mu a-LAI-kum'], zh: ['Mandarin Chinese', 'nǐ hǎo · nee how']
+      const GREETINGS = [
+        ['Hello','en','English','heh-LOH'], ['مرحبًا','ar','Arabic','MAR-ha-ban'], ['নমস্কার','bn','Bengali','nuh-mosh-KAR'],
+        ['Hallo','de','German','HAH-loh'], ['Γεια σου','el','Greek','yah soo'], ['Hola','es','Spanish','OH-lah'],
+        ['Bonjour','fr','French','bohn-ZHOOR'], ['שלום','he','Hebrew','shah-LOHM'], ['नमस्ते','hi','Hindi','nuh-muh-STAY'],
+        ['Ciao','it','Italian','chow'], ['こんにちは','ja','Japanese','kon-nee-chee-wah'], ['안녕하세요','ko','Korean','an-nyeong-ha-se-yo'],
+        ['Olá','pt','Portuguese','oh-LAH'], ['Jambo','sw','Swahili','JAHM-boh'], ['สวัสดี','th','Thai','sa-wat-dee'],
+        ['Merhaba','tr','Turkish','mehr-ha-BAH'], ['السلام علیکم','ur','Urdu','as-sa-LAA-mu a-LAI-kum'], ['你好','zh','Mandarin Chinese','nee how']
+      ];
+      // Each step: label, position on wide screens, position on phones, the steps it feeds.
+      const STEPS = {
+        web:       ['web',       [.07,.13], [.22,.07], ['ingest']],
+        app:       ['app',       [.07,.85], [.78,.07], ['stream']],
+        ingest:    ['ingest',    [.28,.13], [.22,.2], ['clean']],
+        stream:    ['stream',    [.28,.85], [.78,.2], ['validate']],
+        clean:     ['clean',     [.52,.13], [.22,.33], ['warehouse']],
+        validate:  ['validate',  [.52,.85], [.78,.33], ['warehouse']],
+        warehouse: ['warehouse', [.79,.5],  [.76,.67], ['dashboard','model']],
+        dashboard: ['dashboard', [.92,.17], [.25,.84], []],
+        model:     ['ML model',  [.92,.82], [.76,.84], []]
       };
-      for (const greeting of greetings) {
-        greeting.tabIndex = 0;
-        greeting.setAttribute('aria-label', `${greeting.textContent} — discover ${languages[greeting.lang][0]}`);
+      const EMOJI = [['👋','&#x1F44B;'], ['😂','&#x1F602;'], ['❤️','&#x2764;'], ['🎉','&#x1F389;'], ['🙌','&#x1F64C;'], ['🔥','&#x1F525;']]
+        .map(([icon, raw]) => [icon, '👋', 'Emoji', 'Understood everywhere', raw]);
+      const RETRY = 5, SPEED = 62, NOISE = '#?%&_0x¿�@';
+      const $ = s => document.querySelector(s);
+      const canvas = $('#flow'), ctx = canvas.getContext('2d'), tip = $('.tip'), statusLine = $('[role=status]');
+      const fxCanvas = $('#fx'), fx = fxCanvas.getContext('2d'), speech = $('.speech');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const phone = matchMedia('(max-width: 700px)');
+      let W = 0, H = 0, title = null, hovered = null, paused = false, bag = [], rows = 0, clock = 0, scan = null, look = null, bits = [], chart = 0, asked = 0, right = 0, speaker = null, speechTimer;
+      const history = [0], mouse = { x: 0, y: 0 };
+      const counts = {};
+
+      const nodes = {}, edges = [];
+      for (const [id, [label, wide, tall, next]] of Object.entries(STEPS)) {
+        const el = document.createElement('button');
+        el.type = 'button'; el.className = 'node';
+        const art = document.createElement('canvas'), name = document.createElement('b'), note = document.createElement('small');
+        name.textContent = label;
+        el.append(art, name, note);
+        el.classList.toggle('quiet', !['warehouse', 'dashboard', 'model'].includes(id));
+        document.body.insertBefore(el, $('.help'));
+        nodes[id] = { id, label, wide, tall, next, el, note, art, pen: art.getContext('2d'), size: { dashboard: 1.35, model: 1.1 }[id] || 1, boost: 0, queue: [], done: 0, down: 0, turn: 0, wait: Math.random(), extra: 0, moved: null };
       }
-      const languageTooltip = document.querySelector('#language-tooltip');
-      let activeGreeting;
-      let tooltipPinned = false;
-      let hideTimer;
-      function hideLanguage() {
-        clearTimeout(hideTimer);
-        languageTooltip.hidden = true;
-        activeGreeting?.removeAttribute('aria-describedby');
-        activeGreeting = null;
-        tooltipPinned = false;
+      for (const n of Object.values(nodes)) for (const to of n.next) edges.push({ from: n, to: nodes[to], items: [], pts: [], len: 0 });
+      const out = n => edges.filter(e => e.from === n);
+
+      function route(e) {
+        const { x: x1, y: y1 } = e.from, { x: x2, y: y2 } = e.to, old = e.len;
+        const bend = phone.matches ? [0, Math.max(30, Math.abs(y2 - y1) / 2)] : [Math.max(40, Math.abs(x2 - x1) / 2), 0];
+        e.curve = [x1, y1, x1 + bend[0], y1 + bend[1], x2 - bend[0], y2 - bend[1], x2, y2];
+        e.pts = []; e.len = 0;
+        const c = e.curve;
+        for (let i = 0; i <= 60; i++) {
+          const t = i / 60, u = 1 - t, a = u*u*u, b = 3*u*u*t, d = 3*u*t*t, f = t*t*t;
+          const x = a*c[0] + b*c[2] + d*c[4] + f*c[6], y = a*c[1] + b*c[3] + d*c[5] + f*c[7];
+          if (i) e.len += Math.hypot(x - e.pts[i-1].x, y - e.pts[i-1].y);
+          e.pts.push({ x, y, s: e.len });
+        }
+        if (old) for (const p of e.items) p.d *= e.len / old;
       }
-      function scheduleHide() {
-        clearTimeout(hideTimer);
-        if (!tooltipPinned) hideTimer = setTimeout(hideLanguage, 150);
+      function at(e, d) {
+        d = Math.max(0, Math.min(e.len, d));
+        let i = 1;
+        while (i < 60 && e.pts[i].s < d) i++;
+        const a = e.pts[i-1], b = e.pts[i], k = (d - a.s) / (b.s - a.s || 1);
+        return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
       }
-      function discoverLanguage(word) {
-        clearTimeout(hideTimer);
-        const [language, pronunciation] = languages[word.lang];
-        activeGreeting?.removeAttribute('aria-describedby');
-        activeGreeting = word;
-        word.setAttribute('aria-describedby', 'language-tooltip');
-        const display = languageTooltip.querySelector('.tooltip-greeting');
-        display.textContent = word.textContent;
-        display.lang = word.lang;
-        display.dir = word.dir || 'auto';
-        document.querySelector('#language-name').textContent = language;
-        document.querySelector('#pronunciation').textContent = pronunciation;
-        languageTooltip.hidden = false;
-        const wordBox = word.getBoundingClientRect();
-        const tooltipBox = languageTooltip.getBoundingClientRect();
-        const left = Math.max(12, Math.min(innerWidth - tooltipBox.width - 12, wordBox.left + wordBox.width / 2 - tooltipBox.width / 2));
-        let top = wordBox.bottom + 8;
-        if (top + tooltipBox.height > innerHeight - 12) top = wordBox.top - tooltipBox.height - 8;
-        languageTooltip.style.left = `${left}px`;
-        languageTooltip.style.top = `${Math.max(12, Math.min(top, innerHeight - tooltipBox.height - 12))}px`;
+      function place(n) {
+        const [fx, fy] = n.moved || (phone.matches ? n.tall : n.wide);
+        const scale = n.size * (phone.matches ? .6 : Math.max(.7, Math.min(1, H / 720))), dpr = Math.min(2, devicePixelRatio || 1);
+        n.w = Math.round(100 * scale); n.h = Math.round(84 * scale);
+        if (n.scale !== scale || n.dpr !== dpr) {
+          n.scale = scale; n.dpr = dpr;
+          n.art.width = n.w * dpr; n.art.height = n.h * dpr;
+          n.art.style.width = `${n.w}px`; n.art.style.height = `${n.h}px`;
+        }
+        n.el.style.width = `${Math.max(n.w, 92)}px`;
+        const below = n.el.offsetHeight - n.h, half = Math.max(n.w, 92) / 2;
+        n.x = Math.max(half + 6, Math.min(W - half - 6, fx * W));
+        n.y = Math.max(n.h/2 + 8, Math.min(H - n.h/2 - below - 50, fy * H));
+        n.el.style.transform = `translate(${n.x - half}px, ${n.y - n.h/2}px)`;
       }
-      for (const background of [desktopBackground, mobileBackground]) {
-        background.addEventListener('pointerover', event => {
-          if (event.pointerType === 'touch') return;
-          const word = event.target.closest('span[lang]');
-          if (word) { tooltipPinned = false; discoverLanguage(word); }
+      function layout() {
+        W = document.body.clientWidth; H = document.body.clientHeight;
+        const dpr = Math.min(2, devicePixelRatio || 1);
+        for (const [c, pen] of [[canvas, ctx], [fxCanvas, fx]]) {
+          c.width = W * dpr; c.height = H * dpr;
+          pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        title = $('h1').getBoundingClientRect();
+        Object.values(nodes).forEach(place);
+        edges.forEach(route);
+      }
+
+      const font = clean => clean ? '500 17px Inter, "Helvetica Neue", Arial, sans-serif' : '15px ui-monospace, Consolas, monospace';
+      function setText(p, clean) {
+        p.clean = clean;
+        p.text = clean ? p.g[0] : p.g[4] || Array.from(p.g[0], c => c !== ' ' && Math.random() < .5 ? NOISE[Math.random() * NOISE.length | 0] : c).join('');
+        if (!clean && p.text === p.g[0]) p.text = NOISE[Math.random() * 8 | 0] + Array.from(p.text).slice(1).join('');
+        ctx.font = font(clean);
+        p.w = ctx.measureText(p.text).width + 18;
+      }
+      function record(n) {
+        if (!bag.length) bag = [...GREETINGS].sort(() => Math.random() - .5);
+        const p = { g: n.queue.shift() || bag.pop(), d: 0, x: 0, y: 0 };
+        setText(p, false);
+        return p;
+      }
+      const clash = (a, b, wa, wb) => Math.abs(a.x - b.x) < (wa + wb) / 2 + 8 && Math.abs(a.y - b.y) < 34;
+      function canEnter(e) {
+        const last = e.items[e.items.length - 1];
+        return !last || !clash(at(e, 0), last, 120, last.w);
+      }
+      function enter(e, p) {
+        const last = e.items[e.items.length - 1], start = at(e, 0);
+        if (last && clash(start, last, p.w, last.w)) return false;
+        p.d = 0; p.x = start.x; p.y = start.y;
+        e.items.push(p);
+        return true;
+      }
+      // Hand a record to the next step. Returning false makes it wait, so jams back up naturally.
+      function arrive(n, p) {
+        if (n.down > 0) return false;
+        const outs = out(n);
+        if (!outs.length) {
+          if (n.id === 'dashboard') { counts[p.g[1]] = (counts[p.g[1]] || 0) + 1; history[history.length - 1]++; }
+          n.done++;
+          return true;
+        }
+        const before = [p.text, p.w, p.clean];
+        const dirty = !p.clean;
+        if ((n.id === 'clean' || n.id === 'validate') && dirty) setText(p, true);
+        for (let i = 0; i < outs.length; i++) {
+          if (enter(outs[(n.turn + i) % outs.length], p)) {
+            n.turn += i + 1;
+            if (n.id === 'warehouse') rows++;
+            else if (n.id !== 'clean' || dirty) n.done++;
+            return true;
+          }
+        }
+        [p.text, p.w, p.clean] = before;
+        return false;
+      }
+      const fast = e => e.to.id === 'ingest' && nodes.ingest.boost > 0 ? 4
+        : nodes.stream.boost > 0 && ['app', 'stream', 'validate'].includes(e.from.id) ? 4 : 1;
+      function step(dt) {
+        clock += dt;
+        if (clock > history.length * 4) { history.push(0); }
+        for (const n of Object.values(nodes)) n.boost = Math.max(0, n.boost - dt);
+        for (const b of bits) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.pull || 0) * dt; }
+        bits = bits.filter(b => b.life > 0);
+        if (look && (look.life -= dt) <= 0) look = null;
+        if (scan) sweep(dt);
+        const down = nodes.warehouse;
+        if (down.down > 0 && Math.random() < dt * 14) puff(down.x + (Math.random() - .5) * down.w * .6, down.y - down.h * .3, '#8b8f86', 1, { vy: -45, r: 7, spread: 18 });
+        for (const n of Object.values(nodes)) {
+          if (n.down > 0) { n.down -= dt; if (n.down <= 0) recover(n); }
+          if ((n.id === 'web' || n.id === 'app') && !(n.down > 0)) {
+            n.wait -= dt * (n.extra > 0 ? 4 : 1);
+            if (n.wait <= 0 && canEnter(out(n)[0])) { enter(out(n)[0], record(n)); n.done++; n.wait = 1.5 + Math.random(); if (n.extra) n.extra--; }
+          }
+        }
+        for (const e of edges) {
+          for (let i = 0; i < e.items.length; i++) {
+            const p = e.items[i], ahead = e.items[i - 1];
+            p.stuck = false;
+            if (p !== hovered) {
+              const d = Math.min(e.len, p.d + SPEED * fast(e) * dt), q = at(e, d);
+              const blocked = ahead && clash(q, ahead, p.w, ahead.w);
+              const wall = e.to.down > 0 && Math.abs(q.x - e.to.x) < (p.w + e.to.w) / 2 + 6 && Math.abs(q.y - e.to.y) < e.to.h / 2 + 18;
+              if (wall || (blocked && ahead.stuck)) p.stuck = e.to.down > 0;
+              if (!wall && !blocked) p.d = d;
+            }
+            Object.assign(p, at(e, p.d));
+            if (i === 0 && p.d >= e.len && arrive(e.to, p)) { e.items.splice(i, 1); i--; }
+          }
+        }
+      }
+
+
+      // ---------- the objects ----------
+      const LIME = '#c4f584', CREAM = '#f1f3e9', DARK = '#182019', MOSS = '#4c6b39', BLUE = '#7cc7e8', DEEP = '#1c4152', RED = '#ff8573', AMBER = '#f2c166';
+      const box = (c, x, y, w, h, r, fill, line) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (line) { c.strokeStyle = line; c.stroke(); } };
+      const dot = (c, x, y, r, fill) => { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 7); c.fillStyle = fill; c.fill(); };
+      const line = (c, pts, color) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.strokeStyle = color; c.stroke(); };
+      // Rough coastlines: for each latitude, the longitudes that are land.
+      const LAND = [];
+      for (const [lat, spans] of [[75,[[-120,-80],[-60,-20],[60,140]]],[65,[[-165,-70],[-50,-40],[10,180]]],[55,[[-130,-60],[-6,0],[10,160]]],[45,[[-125,-65],[0,140]]],
+        [35,[[-120,-78],[-6,0],[35,120],[135,140]]],[25,[[-110,-99],[-15,55],[70,120]]],[15,[[-100,-86],[-15,50],[74,82],[98,108]]],[5,[[-78,-52],[-8,48],[100,118]]],
+        [-5,[[-80,-36],[12,40],[102,120],[135,148]]],[-15,[[-76,-40],[12,40],[125,143]]],[-25,[[-70,-48],[14,34],[114,152]]],[-35,[[-72,-55],[18,26],[138,150]]],[-45,[[-74,-66],[170,174]]]])
+        for (const la of [lat - 2.5, lat + 2.5]) for (const [a, b] of spans) for (let lo = a; lo <= b; lo += 6 / Math.cos(la * Math.PI / 180)) LAND.push([la * Math.PI / 180, lo * Math.PI / 180]);
+
+      const ART = {
+        web(c, n) {
+          n.spin = (n.spin || 0) + (clock - (n.seen || clock)) * (n.boost > 0 ? 7 : .5); n.seen = clock;
+          const R = 37;
+          const g = c.createRadialGradient(-12, -14, 4, 0, 0, R); g.addColorStop(0, '#2d6379'); g.addColorStop(1, '#12303d');
+          dot(c, 0, 0, R, g);
+          for (const [la, lo] of LAND) {
+            const a = lo + n.spin, z = Math.cos(la) * Math.cos(a);
+            if (z < .05) continue;
+            c.globalAlpha = .35 + z * .65;
+            dot(c, Math.cos(la) * Math.sin(a) * R, -Math.sin(la) * R, 1 + z * .9, LIME);
+          }
+          c.globalAlpha = 1;
+          c.beginPath(); c.arc(0, 0, R, 0, 7); c.strokeStyle = BLUE; c.stroke();
+          const o = clock * (n.boost > 0 ? 5 : 1.1), sx = Math.cos(o) * 46, sy = Math.sin(o) * 12;
+          if (Math.sin(o) > 0 || Math.abs(sx) > 37) { box(c, sx - 3, sy - 3, 6, 6, 1, CREAM); }
+        },
+        app(c, n) {
+          c.save(); if (n.boost > 0) c.rotate(Math.sin(clock * 45) * .09);
+          box(c, -22, -39, 44, 78, 9, DARK, CREAM); box(c, -6, -35, 12, 3, 2, CREAM);
+          c.beginPath(); c.rect(-19, -29, 38, 62); c.clip();
+          const slide = clock * (n.boost > 0 ? 70 : 9);
+          for (let i = 0; i < 6; i++) {
+            const y = 34 - ((slide + i * 15) % 90), mine = i % 2, w = 18 + (i * 7) % 12;
+            box(c, mine ? 17 - w : -17, y, w, 10, 5, mine ? LIME : '#3d4a3d');
+            for (let k = 0; k < 3; k++) dot(c, (mine ? 17 - w : -17) + 5 + k * 4, y + 5, 1.2, mine ? DARK : CREAM);
+          }
+          c.restore();
+          if (n.boost > 0) { dot(c, 23, -36, 9, RED); c.fillStyle = CREAM; c.font = '700 12px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n.queue.length || '!', 23, -35); }
+        },
+        ingest(c, n) {
+          const on = n.boost > 0, wob = on ? Math.sin(clock * 30) * 2 : 0;
+          c.beginPath(); c.moveTo(-36 + wob, -22); c.lineTo(-8, 12); c.lineTo(-8, 32); c.lineTo(8, 32); c.lineTo(8, 12); c.lineTo(36 + wob, -22); c.closePath();
+          c.fillStyle = DARK; c.fill(); c.strokeStyle = LIME; c.stroke();
+          c.beginPath(); c.ellipse(wob, -22, 36, 10, 0, 0, 7); c.fillStyle = '#0c100d'; c.fill(); c.stroke();
+          for (let i = 0; i < 9; i++) {
+            const k = (clock * (on ? 1.6 : .35) + i / 9) % 1, a = k * 12 + i, r = 32 * (1 - k);
+            dot(c, Math.cos(a) * r, -22 + Math.sin(a) * r * .28 + k * 5, 2.4, [AMBER, BLUE, CREAM][i % 3]);
+          }
+          const drip = (clock * (on ? 3 : .9)) % 1; dot(c, 0, 14 + drip * 24, 3, LIME);
+        },
+        stream(c, n) {
+          const on = n.boost > 0, v = on ? 9 : 2, h = on ? 7 : 3.5;
+          c.save(); c.beginPath(); c.roundRect(-46, -24, 92, 50, 25); c.fillStyle = '#0f1c22'; c.fill(); c.clip();
+          for (const [k, color] of [[0, DEEP], [1, '#2f7391'], [2, BLUE]]) {
+            c.beginPath(); c.moveTo(-50, 40);
+            for (let x = -50; x <= 50; x += 4) c.lineTo(x, -8 + k * 11 + Math.sin(x * .11 - clock * v + k * 1.7) * h);
+            c.lineTo(50, 40); c.closePath(); c.fillStyle = color; c.fill();
+          }
+          c.restore();
+          c.beginPath(); c.roundRect(-46, -24, 92, 50, 25); c.strokeStyle = BLUE; c.stroke();
+          const t = (clock * (on ? 1.3 : .3)) % 1, x = -34 + t * 68, y = 2 - Math.sin(t * Math.PI) * (on ? 34 : 15), tilt = -Math.cos(t * Math.PI) * .8;
+          c.save(); c.translate(x, y); c.rotate(tilt);
+          c.beginPath(); c.ellipse(0, 0, 9, 5, 0, 0, 7); c.fillStyle = AMBER; c.fill();
+          c.beginPath(); c.moveTo(-7, 0); c.lineTo(-15, -5); c.lineTo(-15, 5); c.closePath(); c.fill(); dot(c, 5, -1, 1.3, DARK); c.restore();
+        },
+        clean(c, n) {
+          const on = n.boost > 0; c.save(); if (on) c.translate(Math.sin(clock * 50) * 2, Math.cos(clock * 43) * 1.5);
+          box(c, -34, -39, 68, 78, 8, '#e4e9dc', null); box(c, -34, -39, 68, 16, [8, 8, 0, 0], '#c8d1bd');
+          dot(c, 24, -31, 4, '#5c6b52'); dot(c, 13, -31, 3, on ? RED : LIME); box(c, -28, -34, 22, 6, 3, '#9aa68e');
+          dot(c, 0, 8, 26, '#7e8a74'); c.beginPath(); c.arc(0, 8, 21, 0, 7); c.fillStyle = '#12303d'; c.fill(); c.clip();
+          const a = clock * (on ? 13 : 1.6);
+          c.beginPath(); c.moveTo(-24, 34); for (let x = -24; x <= 24; x += 4) c.lineTo(x, 8 + Math.sin(x * .16 + a) * (on ? 6 : 3)); c.lineTo(24, 34); c.closePath(); c.fillStyle = '#3f8dab'; c.fill();
+          c.font = '700 13px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = CREAM;
+          ['A', 'ñ', 'あ', 'ह'].forEach((l, i) => { const b = a + i * 1.57; c.save(); c.translate(Math.cos(b) * 12, 8 + Math.sin(b) * 12); c.rotate(b); c.fillText(l, 0, 0); c.restore(); });
+          c.restore();
+        },
+        validate(c, n) {
+          const on = n.boost > 0;
+          box(c, -30, -38, 50, 74, 5, CREAM);
+          const k = (clock * (on ? 2 : .35)) % 1, at = -28 + k * 56;
+          for (let i = 0; i < 5; i++) {
+            const y = -28 + i * 14, seen = at > y;
+            box(c, -10, y - 2, 24 - (i % 3) * 4, 4, 2, '#a5ae9b');
+            if (seen) line(c, [[-24, y], [-21, y + 3], [-16, y - 4]], '#4d8a1f'); else { c.beginPath(); c.arc(-20, y, 3, 0, 7); c.strokeStyle = '#a5ae9b'; c.stroke(); }
+          }
+          const x = 14 + Math.sin(k * 6.28) * 6;
+          c.lineWidth = 6; line(c, [[x + 11, at + 11], [x + 22, at + 22]], '#8a5a34');
+          c.lineWidth = 3; c.beginPath(); c.arc(x, at, 14, 0, 7); c.fillStyle = '#7cc7e855'; c.fill(); c.strokeStyle = on ? LIME : '#2f7391'; c.stroke();
+        },
+        warehouse(c, n) {
+          const down = n.down > 0;
+          for (let i = 2; i >= 0; i--) {
+            const y = -27 + i * 20 + (down ? (i - 1) * 4 + Math.sin(clock * 24 + i * 2) * 2 : 0), x = down ? Math.sin(clock * 19 + i * 3) * 5 : 0, edge = down ? RED : LIME;
+            c.beginPath(); c.moveTo(x - 34, y); c.lineTo(x - 34, y + 15); c.ellipse(x, y + 15, 34, 9, 0, Math.PI, 0, true); c.lineTo(x + 34, y); c.closePath();
+            c.fillStyle = down ? '#4a211c' : '#263522'; c.fill(); c.strokeStyle = edge; c.stroke();
+            c.beginPath(); c.ellipse(x, y, 34, 9, 0, 0, 7); c.fillStyle = down ? '#6b2f28' : MOSS; c.fill(); c.stroke();
+            for (let k = 0; k < 4; k++) dot(c, x - 18 + k * 8, y + 15 + (k % 3 ? 1 : 0), 1.9, down ? RED : (rows + i * 3 + k * 5) % 4 < 2 ? LIME : MOSS);
+          }
+          if (down) { c.beginPath(); c.moveTo(4, -40); c.lineTo(-10, 2); c.lineTo(2, 2); c.lineTo(-6, 36); c.lineTo(16, -8); c.lineTo(4, -8); c.closePath(); c.fillStyle = AMBER; c.fill(); }
+        },
+        dashboard(c, n) {
+          box(c, -6, 28, 12, 9, 0, '#5c6b52'); box(c, -18, 36, 36, 4, 2, '#5c6b52');
+          box(c, -47, -39, 94, 68, 6, '#0f1510', CREAM);
+          const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6), pop = n.boost > 0 ? 1 - (n.boost / .6) ** 3 : 1;
+          c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '9px Arial';
+          const tints = [LIME, BLUE, AMBER, CREAM, RED, '#8fae74'];
+          if (chart === 0) top.forEach(([lang, v], i) => {
+            const h = v / top[0][1] * 42 * pop, x = -38 + i * 13.5;
+            box(c, x, 14 - h, 9, h, [2, 2, 0, 0], LIME); c.fillStyle = '#aeb8a5'; c.fillText(lang, x + 4.5, 21);
+          });
+          else if (chart === 1) {
+            const sum = top.reduce((t, [, v]) => t + v, 0) || 1; let a = -Math.PI / 2;
+            c.lineCap = 'butt'; c.lineWidth = 10;
+            top.forEach(([lang, v], i) => { const b = a + v / sum * Math.PI * 2 * pop; c.beginPath(); c.arc(-18, -5, 19, a, b); c.strokeStyle = tints[i]; c.stroke(); a = b; });
+            top.forEach(([lang], i) => { dot(c, 18, -29 + i * 10, 3, tints[i]); c.fillStyle = CREAM; c.fillText(lang, 31, -28.5 + i * 10); });
+          } else {
+            const last = history.slice(-12), max = Math.max(...last, 1), pts = last.map((v, i) => [-38 + i * 76 / Math.max(1, last.length - 1), 18 - v / max * 44 * pop]);
+            for (const y of [-26, -11, 4, 19]) { c.lineWidth = 1; line(c, [[-40, y], [40, y]], '#2b352a'); }
+            c.lineWidth = 2.5; line(c, pts, LIME); const [x, y] = pts[pts.length - 1]; dot(c, x, y, 3.5, CREAM);
+          }
+        },
+        model(c, n) {
+          const on = n.boost > 0, bob = Math.sin(clock * (on ? 12 : 2)) * 1.5; c.save(); c.translate(0, bob);
+          line(c, [[0, -24], [0, -34]], CREAM); dot(c, 0, -36, 4.5, on ? AMBER : LIME);
+          box(c, -41, -10, 8, 20, 3, MOSS); box(c, 33, -10, 8, 20, 3, MOSS); box(c, -34, -25, 68, 54, 14, '#dfe6d5');
+          box(c, -27, -17, 54, 28, 10, '#101411');
+          const goal = look ? look.p : mouse, a = Math.atan2(goal.y - n.y, goal.x - n.x), blink = clock % 4 < .12;
+          for (const x of [-13, 13]) {
+            if (blink) line(c, [[x - 6, -3], [x + 6, -3]], LIME);
+            else { dot(c, x, -3, 9, on ? AMBER : LIME); dot(c, x + Math.cos(a) * 4, -3 + Math.sin(a) * 4, 4, '#101411'); }
+          }
+          for (let i = 0; i < 7; i++) { const h = on ? 2 + Math.abs(Math.sin(clock * 16 + i * 1.3)) * 8 : 2; box(c, -15 + i * 4.6, 20 - h / 2, 2.6, h, 1, '#4c6b39'); }
+          c.restore();
+        }
+      };
+
+      // ---------- effects ----------
+      function puff(x, y, color, count, { vx = 0, vy = 0, r = 4, spread = 90, life = 1, pull = 0, kind = 'dot', text } = {}) {
+        for (let i = 0; i < count; i++) bits.push({ x, y, vx: vx + (Math.random() - .5) * spread * 2, vy: vy + (Math.random() - .5) * spread, r: r * (.5 + Math.random() * .8), life: life * (.6 + Math.random() * .6), full: life, color, pull, kind, text });
+      }
+      const all = () => edges.flatMap(e => e.items);
+      function sweep(dt) {
+        const from = scan.x; scan.x += W / 1.6 * dt;
+        for (const e of edges) e.items = e.items.filter(p => {
+          if (p.x < from || p.x >= scan.x) return true;
+          if (p.clean) { p.ok = true; scan.pass++; return true; }
+          scan.fail++; puff(p.x, p.y, RED, 9, { r: 4, life: .8, pull: 120 }); if (hovered === p) hideTip();
+          return false;
         });
-        background.addEventListener('click', event => {
-          if (!mobileScreen.matches && !matchMedia('(hover: none)').matches) return;
-          const word = event.target.closest('span[lang]');
-          if (word) { tooltipPinned = true; discoverLanguage(word); }
-        });
-        background.addEventListener('pointerout', event => {
-          if (event.target.closest('span[lang]')) scheduleHide();
-        });
-        background.addEventListener('focusin', event => {
-          const word = event.target.closest('span[lang]');
-          if (word) discoverLanguage(word);
-        });
-        background.addEventListener('focusout', scheduleHide);
+        if (scan.x >= W) { say(nodes.validate, `${scan.pass} passed. ${scan.fail} bad ${scan.fail === 1 ? 'record' : 'records'} rejected.`); scan = null; }
       }
-      languageTooltip.addEventListener('pointerenter', () => clearTimeout(hideTimer));
-      languageTooltip.addEventListener('pointerleave', scheduleHide);
-      document.addEventListener('pointerdown', event => {
-        const word = event.target.closest('.greetings span[lang]');
-        if (word && event.pointerType === 'touch') {
-          tooltipPinned = true;
-          discoverLanguage(word);
-        } else if (!word && !languageTooltip.contains(event.target)) hideLanguage();
+      function drawEffects() {
+        fx.clearRect(0, 0, W, H);
+        if (scan) {
+          const g = fx.createLinearGradient(scan.x - 130, 0, scan.x, 0); g.addColorStop(0, '#c4f58400'); g.addColorStop(1, '#c4f58440');
+          fx.fillStyle = g; fx.fillRect(scan.x - 130, 0, 130, H); fx.fillStyle = LIME; fx.fillRect(scan.x, 0, 2, H);
+        }
+        if (look && all().includes(look.p)) {
+          const { p } = look, n = nodes.model;
+          fx.setLineDash([5, 6]); fx.lineDashOffset = -clock * 40; fx.lineWidth = 2; line(fx, [[n.x, n.y - 6], [p.x, p.y]], AMBER); fx.setLineDash([]);
+          box(fx, p.x - p.w/2 - 3, p.y - 17, p.w + 6, 34, 10, null, AMBER);
+        }
+        fx.textAlign = 'center'; fx.textBaseline = 'middle';
+        for (const b of bits) {
+          fx.globalAlpha = Math.max(0, Math.min(1, b.life / b.full * 1.4)) * (b.kind === 'dot' ? .8 : 1);
+          if (b.kind === 'bubble') { fx.beginPath(); fx.arc(b.x, b.y, b.r, 0, 7); fx.fillStyle = '#7cc7e822'; fx.fill(); fx.strokeStyle = b.color; fx.lineWidth = 1.5; fx.stroke(); dot(fx, b.x - b.r * .35, b.y - b.r * .35, b.r * .18, CREAM); }
+          else if (b.kind === 'ring') { fx.beginPath(); fx.arc(b.x, b.y, b.r + (b.full - b.life) * 150, 0, 7); fx.strokeStyle = b.color; fx.lineWidth = 2; fx.stroke(); }
+          else if (b.kind === 'text') { fx.font = `${b.r}px Arial`; fx.fillStyle = CREAM; fx.fillText(b.text, b.x, b.y); }
+          else dot(fx, b.x, b.y, b.r, b.color);
+        }
+        fx.globalAlpha = 1;
+      }
+      function say(n, text) {
+        speaker = n; speech.textContent = text; speech.hidden = false; statusLine.textContent = text; moveSpeech();
+        clearTimeout(speechTimer); speechTimer = setTimeout(() => { speech.hidden = true; speaker = null; }, 4000);
+      }
+      function moveSpeech() {
+        if (!speaker) return;
+        const w = speech.offsetWidth, h = speech.offsetHeight, above = speaker.y - speaker.h/2 - h - 8;
+        const y = above > 8 ? above : speaker.y - speaker.h/2 + speaker.el.offsetHeight + 8;
+        speech.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, speaker.x - w/2))}px, ${y}px)`;
+      }
+      // Compare what survived the scrambling with every greeting the model knows.
+      function guess(p) {
+        const raw = Array.from(p.text), scores = GREETINGS.map(g => {
+          const real = Array.from(g[0]);
+          return real.length === raw.length ? real.filter((ch, i) => ch === raw[i]).length / real.length : 0;
+        });
+        const weights = scores.map(v => Math.exp(v * 9)), best = weights.indexOf(Math.max(...weights));
+        return { g: GREETINGS[best], sure: Math.round(weights[best] / weights.reduce((a, b) => a + b) * 100) };
+      }
+      const ring = (n, color) => [0, .25, .5].forEach(k => bits.push({ x: n.x, y: n.y, vx: 0, vy: 0, r: n.w * .4 - k * 60, life: 1.1, full: 1.1, color, kind: 'ring' }));
+      // What each object does when clicked: spoken description, then the action.
+      const ACTS = {
+        web: ['spin the globe', n => { n.boost = 3; n.extra = 8; n.wait = 0; ring(n, BLUE); say(n, 'Hellos coming in from all over the world.'); }],
+        app: ['send emoji', n => {
+          n.boost = 2.5; n.queue = [...EMOJI]; n.extra = 6; n.wait = 0;
+          for (const g of EMOJI) puff(n.x, n.y - 20, '', 2, { kind: 'text', text: g[0], r: 24, vy: -110, spread: 70, life: 1.8 });
+          say(n, 'Emoji are data too. Watch them go through.');
+        }],
+        ingest: ['turn on the vacuum', n => { n.boost = 4; nodes.web.extra = 6; nodes.web.wait = 0; ring(n, AMBER); say(n, 'Full suction. Pulling everything in.'); }],
+        stream: ['start the rapids', n => { n.boost = 5; nodes.app.extra = 7; nodes.app.wait = 0; puff(n.x, n.y - 10, BLUE, 34, { vy: -130, spread: 120, life: 1.2, pull: 330 }); say(n, 'Rapids! This lane runs 4 times faster.'); }],
+        clean: ['run a spin cycle', n => {
+          n.boost = 3; let k = 0;
+          for (const p of all()) if (!p.clean) { setText(p, true); k++; puff(p.x, p.y, BLUE, 5, { kind: 'bubble', r: 8, vy: -50, spread: 40, life: 1.6 }); }
+          n.done += k; puff(n.x, n.y, BLUE, 36, { kind: 'bubble', r: 13, vy: -20, spread: 150, life: 2.8, pull: -20 });
+          say(n, k ? `Spin cycle done. ${k} messy ${k === 1 ? 'record' : 'records'} scrubbed.` : 'Everything is already clean.');
+        }],
+        validate: ['scan every record', n => { n.boost = 1.8; if (!scan) scan = { x: 0, pass: 0, fail: 0 }; }],
+        warehouse: ['overload it', n => { n.down = RETRY; puff(n.x, n.y, AMBER, 26, { r: 3.5, spread: 190, life: .9, pull: 260 }); say(n, 'Overloaded! Click again to fix it, or wait for the retry.'); }],
+        dashboard: ['change the chart', n => { chart = (chart + 1) % 3; n.boost = .6; say(n, ['Top languages so far.', 'Share of each top language.', 'Hellos arriving over time.'][chart]); }],
+        model: ['guess a scrambled greeting', n => {
+          const raw = all().filter(p => !p.clean && !p.g[4] && p.d > p.w/2 + 20 && p.d < 200);
+          if (!raw.length) return say(n, 'Nothing scrambled to read right now.');
+          const p = raw[Math.random() * raw.length | 0], { g, sure } = guess(p), hit = g === p.g;
+          n.boost = 1.5; look = { p, life: 4 }; asked++; if (hit) right++;
+          say(n, `“\u2068${p.text}\u2069” looks like ${g[2]}. I'm ${sure}% sure. ${hit ? 'Correct!' : `Oops, it was ${p.g[2]}.`}`);
+        }]
+      };
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.lineWidth = 1.5;
+        for (const e of edges) {
+          const c = e.curve;
+          ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.bezierCurveTo(...c.slice(2));
+          ctx.strokeStyle = e.to.down > 0 ? '#ff857388' : '#c4f58433';
+          ctx.stroke();
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const e of edges) for (const p of e.items) {
+          let a = Math.min(1, (p.d - e.from.w * .3) / 24, (e.len - p.d - e.to.w * .22) / 24);
+          // Records passing behind the headline dim so the name stays readable.
+          if (p.x + p.w/2 > title.left && p.x - p.w/2 < title.right && p.y + 14 > title.top && p.y - 14 < title.bottom) a *= .15;
+          ctx.globalAlpha = Math.max(0, p.stuck ? Math.max(a, .3) : a);
+          if (ctx.globalAlpha === 0) continue;
+          ctx.beginPath(); ctx.roundRect(p.x - p.w/2, p.y - 14, p.w, 28, 8);
+          ctx.fillStyle = p.stuck ? '#351b18' : '#151b16'; ctx.fill();
+          if (p.stuck || p === hovered) { ctx.strokeStyle = p.stuck ? '#ff8573' : '#c4f584'; ctx.stroke(); }
+          ctx.font = font(p.clean);
+          ctx.fillStyle = p.stuck ? '#ffb3a7' : p.clean ? '#c4f584' : '#a3a99b';
+          ctx.fillText(p.text, p.x, p.y + 1);
+          if (p.ok) {
+            ctx.beginPath(); ctx.arc(p.x + p.w/2 - 2, p.y - 13, 8, 0, 7); ctx.fillStyle = '#c4f584'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(p.x + p.w/2 - 6, p.y - 13); ctx.lineTo(p.x + p.w/2 - 3, p.y - 10); ctx.lineTo(p.x + p.w/2 + 2, p.y - 16);
+            ctx.strokeStyle = '#101411'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1.5;
+          }
+        }
+        ctx.globalAlpha = 1;
+        drawEffects();
+        for (const n of Object.values(nodes)) {
+          const c = n.pen, k = n.scale * n.dpr;
+          c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, n.art.width, n.art.height);
+          c.setTransform(k, 0, 0, k, n.art.width / 2, n.art.height / 2);
+          c.lineWidth = 2; c.lineCap = c.lineJoin = 'round'; c.globalAlpha = 1;
+          ART[n.id](c, n);
+        }
+      }
+      function labels() {
+        for (const n of Object.values(nodes)) {
+          const down = n.down > 0;
+          let text = {
+            web: `${n.done} sent`, app: `${n.done} sent`, ingest: `${n.done} collected`, stream: `${n.done} streamed`,
+            clean: `${n.done} scrubbed`, validate: `${n.done} checked`, warehouse: `${rows} rows`, dashboard: `${n.done} hellos`,
+            model: asked ? `${right} of ${asked} right` : `${n.done} learned`
+          }[n.id];
+          if (down) text = `retry in ${Math.ceil(n.down)}s`;
+          if (n.note.textContent !== text) n.note.textContent = text;
+          n.el.classList.toggle('broken', down);
+          n.el.setAttribute('aria-label', `${n.label}: ${down ? 'fix it now' : ACTS[n.id][0]}`);
+        }
+      }
+      const still = () => calm.matches || paused;
+      function refresh(seconds = 0) {
+        for (let t = 0; t < seconds; t += 1/30) step(1/30);
+        labels(); draw();
+      }
+
+      function recover(n) { n.down = 0; say(n, 'Back online. Clearing the backlog.'); puff(n.x, n.y, LIME, 20, { spread: 140, life: .9 }); }
+      function toggle(n) {
+        if (paused) { paused = false; pause.textContent = 'Pause'; }
+        if (n.down > 0) recover(n); else ACTS[n.id][1](n);
+        if (!calm.matches) return;
+        // Reduced motion: jump to the result instead of animating it.
+        clearTimeout(n.timer);
+        refresh(2);
+        bits = []; draw();
+        if (n.down > 0) n.timer = setTimeout(() => { refresh(n.down + 2); bits = []; draw(); }, 3000);
+      }
+      for (const n of Object.values(nodes)) {
+        let grab = null, dragged = false;
+        n.el.addEventListener('pointerdown', ev => { grab = { x: ev.clientX, y: ev.clientY, nx: n.x, ny: n.y }; dragged = false; n.el.setPointerCapture(ev.pointerId); hideTip(); });
+        n.el.addEventListener('pointermove', ev => {
+          if (!grab) return;
+          const dx = ev.clientX - grab.x, dy = ev.clientY - grab.y;
+          if (!dragged && Math.hypot(dx, dy) < 6) return;
+          dragged = true; n.el.classList.add('dragging');
+          n.moved = [(grab.nx + dx) / W, (grab.ny + dy) / H];
+          place(n);
+          edges.filter(e => e.from === n || e.to === n).forEach(route);
+          for (const e of edges) for (const p of e.items) Object.assign(p, at(e, p.d));
+          moveSpeech();
+          if (still()) draw();
+        });
+        const drop = () => { grab = null; n.el.classList.remove('dragging'); };
+        n.el.addEventListener('pointerup', drop);
+        n.el.addEventListener('pointercancel', drop);
+        n.el.addEventListener('click', ev => { if (dragged && ev.detail) { dragged = false; return; } toggle(n); });
+      }
+
+      function hideTip() { tip.hidden = true; hovered = null; canvas.style.cursor = ''; }
+      function inspect(ev) {
+        const p = edges.flatMap(e => e.items).find(p => Math.abs(p.x - ev.clientX) < p.w/2 + 4 && Math.abs(p.y - ev.clientY) < 20);
+        if (!p) return hideTip();
+        hovered = p; canvas.style.cursor = 'help';
+        const [word, lang, name, say] = p.g;
+        const box = tip.querySelector('.word');
+        box.textContent = p.clean ? word : p.text; box.lang = lang; box.dir = 'auto';
+        tip.querySelector('.name').textContent = p.clean ? name : 'Raw record';
+        tip.querySelector('.say').textContent = p.clean ? say : 'Not cleaned yet';
+        tip.hidden = false;
+        const r = tip.getBoundingClientRect();
+        tip.style.left = `${Math.max(10, Math.min(W - r.width - 10, p.x - r.width/2))}px`;
+        tip.style.top = `${p.y + 24 + r.height > H - 10 ? p.y - r.height - 24 : p.y + 24}px`;
+        if (still()) draw();
+      }
+      canvas.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') inspect(ev); });
+      canvas.addEventListener('pointerdown', inspect);
+      canvas.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') hideTip(); });
+      addEventListener('pointermove', ev => { mouse.x = ev.clientX; mouse.y = ev.clientY; });
+      addEventListener('keydown', ev => { if (ev.key === 'Escape') hideTip(); });
+
+      const wave = $('.wave');
+      wave.addEventListener('click', () => {
+        wave.classList.remove('is-waving'); void wave.offsetWidth; wave.classList.add('is-waving');
+        nodes.web.extra = nodes.app.extra = 6;
+        nodes.web.wait = nodes.app.wait = 0;
+        statusLine.textContent = 'Sending more greetings.';
+        if (calm.matches && !paused) refresh(3);
       });
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') hideLanguage();
-      });
-      addEventListener('scroll', hideLanguage, { passive: true });
-      const waveButton = document.querySelector('.wave');
-      waveButton.addEventListener('click', () => {
-        waveButton.classList.remove('is-waving');
-        void waveButton.offsetWidth;
-        waveButton.classList.add('is-waving');
-        document.querySelector('.greeting-burst')?.remove();
-        const burst = document.createElement('div');
-        burst.className = 'greeting-burst';
-        burst.setAttribute('aria-hidden', 'true');
-        const origin = waveButton.getBoundingClientRect();
-        const burstWords = [...new Map(greetings.map(word => [word.lang, word])).values()];
-        burstWords.slice(0, 12).forEach((original, i) => {
-          const word = document.createElement('span');
-          word.textContent = original.textContent;
-          word.lang = original.lang;
-          word.dir = original.dir || 'auto';
-          const angle = i / 12 * Math.PI * 2;
-          word.style.left = `${origin.left + origin.width / 2}px`;
-          word.style.top = `${origin.top + origin.height / 2}px`;
-          word.style.setProperty('--dx', `${Math.cos(angle) * Math.min(innerWidth * .4, 260)}px`);
-          word.style.setProperty('--dy', `${Math.sin(angle) * 190}px`);
-          word.style.setProperty('--turn', `${(i % 2 ? 1 : -1) * 15}deg`);
-          word.style.setProperty('--still-x', `${12 + (i % 3) * 30}%`);
-          word.style.setProperty('--still-y', `${15 + Math.floor(i / 3) * 20}%`);
-          burst.append(word);
-        });
-        document.body.append(burst);
-        setTimeout(() => { burst.remove(); waveButton.classList.remove('is-waving'); }, 1400);
-      });
-      let layoutFrame;
-      addEventListener('resize', () => {
-        hideLanguage();
-        cancelAnimationFrame(layoutFrame);
-        layoutFrame = requestAnimationFrame(scatterMobileGreetings);
-      });
-      document.fonts.ready.then(scatterMobileGreetings);
+      const pause = $('#pause');
+      const syncPause = () => { pause.hidden = calm.matches; };
+      pause.addEventListener('click', () => { paused = !paused; pause.textContent = paused ? 'Play' : 'Pause'; });
+      calm.addEventListener('change', syncPause);
+      phone.addEventListener('change', () => { for (const n of Object.values(nodes)) n.moved = null; });
+      addEventListener('resize', () => { hideTip(); layout(); moveSpeech(); refresh(); });
+
+      let before = 0;
+      function frame(now) {
+        const dt = Math.min(.05, (now - before) / 1000);
+        before = now;
+        if (!still()) { step(dt); labels(); draw(); }
+        requestAnimationFrame(frame);
+      }
+      syncPause(); layout(); refresh(26); requestAnimationFrame(frame);
     </script>
   </body>
 </html>
