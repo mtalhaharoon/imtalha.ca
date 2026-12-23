@@ -39,23 +39,17 @@
       .greetings span { position: absolute; color: #c4f584; opacity: .23; white-space: nowrap; font-size: clamp(1.05rem, 2.4vw, 2rem); font-weight: 400; letter-spacing: -.03em; }
       .greetings span:nth-child(3n) { opacity: .13; }
       .greetings span:nth-child(4n) { color: #f1f3e9; }
-      .greetings span { pointer-events: auto; cursor: pointer; transition: opacity .18s; }
+      .greetings span { pointer-events: auto; cursor: help; transition: opacity .18s; }
       .greetings span:hover, .greetings span:focus-visible { opacity: .85; }
       .greetings::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 38% 50%, #101411ed 0%, #101411b3 35%, transparent 72%); }
       ::selection { background: #c4f584; color: #101411; }
       .mobile-greetings { display: none; }
-      .controls { margin-top: 32px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-      .shuffle { pointer-events: auto; color: #c4f584; background: #101411aa; border: 1px solid #c4f58440; border-radius: 999px; padding: 12px 18px; font: inherit; font-size: .82rem; cursor: pointer; }
-      .shuffle:hover { background: #c4f58418; border-color: #c4f58480; }
-      .hint { color: #a7b29e; font-size: .75rem; line-height: 1.6; }
       button:focus-visible, .greetings span:focus-visible { outline: 2px solid #c4f584; outline-offset: 6px; }
-      dialog { width: min(360px, calc(100% - 40px)); padding: 34px 28px; border: 1px solid #c4f58440; border-radius: 22px; background: #182019; color: #f1f3e9; text-align: center; box-shadow: 0 24px 90px #0008; }
-      dialog::backdrop { background: #080d09b3; backdrop-filter: blur(8px); }
-      .dialog-close { position: absolute; right: 10px; top: 8px; min-width: 40px; min-height: 40px; border: 0; border-radius: 50%; background: none; color: #b4bcae; font-size: 24px; cursor: pointer; }
-      .dialog-greeting { margin: 14px 0 18px; font-size: 2.6rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
-      dialog h2 { font-size: 1rem; font-weight: 500; margin: 0 0 18px; }
-      .pronunciation-label { color: #a7b29e; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; }
-      #pronunciation { font-size: 1.1rem; margin-bottom: 0; }
+      .language-tooltip { position: fixed; z-index: 5; width: min(230px, calc(100% - 24px)); padding: 20px; border: 1px solid #c4f58440; border-radius: 16px; background: #182019; color: #f1f3e9; text-align: center; box-shadow: 0 12px 45px #0008; }
+      .tooltip-greeting { margin: 0 0 8px; font-size: 1.7rem; line-height: 1.35; color: #c4f584; overflow-wrap: anywhere; }
+      #language-name { font-size: .85rem; font-weight: 500; margin: 0 0 16px; }
+      .pronunciation-label { color: #a7b29e; font-size: .7rem; margin: 0 0 6px; }
+      #pronunciation { font-size: 1rem; margin: 0; }
       .greeting-burst { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
       .greeting-burst span { position: absolute; color: #c4f584; white-space: nowrap; font-size: clamp(16px, 2vw, 24px); animation: greeting-burst 1.2s ease-out both; }
       @keyframes greeting-burst { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15% { opacity: 1; } to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--turn)) scale(1.1); } }
@@ -259,15 +253,13 @@
     </div>
     <main>
       <h1><span>Talha says</span><span class="hello">hi.<button class="wave" type="button" aria-label="Wave back and release greetings">👋</button></span></h1>
-      <div class="controls"><button class="shuffle" type="button">↻ &nbsp; Shuffle the world</button><span class="hint">Tap a hello. Discover a language.</span></div>
     </main>
-    <dialog id="language-dialog" aria-labelledby="language-name" aria-describedby="pronunciation">
-      <button class="dialog-close" type="button" aria-label="Close language details">×</button>
-      <p class="dialog-greeting"></p>
-      <h2 id="language-name"></h2>
+    <div id="language-tooltip" class="language-tooltip" role="tooltip" hidden>
+      <p class="tooltip-greeting"></p>
+      <p id="language-name"></p>
       <p class="pronunciation-label">Approximate pronunciation</p>
       <p id="pronunciation"></p>
-    </dialog>
+    </div>
     <script>
       // Give narrow screens their own scattered composition, using the actual text sizes.
       const mobileBackground = document.createElement('div');
@@ -279,7 +271,6 @@
       const desktopBackground = document.querySelector('.desktop-greetings');
       const mobileScreen = matchMedia('(max-width: 700px)');
       let layoutSeed = 731;
-      let desktopShuffled = false;
       function scatterGreetings(background, mobile) {
         background.replaceChildren();
         let seed = layoutSeed;
@@ -324,7 +315,6 @@
         if (mobileScreen.matches) scatterGreetings(mobileBackground, true);
         else {
           mobileBackground.replaceChildren();
-          if (desktopShuffled) scatterGreetings(desktopBackground, false);
         }
       }
       const languages = {
@@ -339,47 +329,61 @@
         ur: ['Urdu', 'as-sa-LAA-mu a-LAI-kum'], zh: ['Mandarin Chinese', 'nǐ hǎo · nee how']
       };
       for (const greeting of greetings) {
-        greeting.setAttribute('role', 'button');
         greeting.tabIndex = 0;
         greeting.setAttribute('aria-label', `${greeting.textContent} — discover ${languages[greeting.lang][0]}`);
       }
-      const languageDialog = document.querySelector('#language-dialog');
-      let lastGreeting;
+      const languageTooltip = document.querySelector('#language-tooltip');
+      let activeGreeting;
+      let hideTimer;
+      function hideLanguage() {
+        clearTimeout(hideTimer);
+        languageTooltip.hidden = true;
+        activeGreeting?.removeAttribute('aria-describedby');
+        activeGreeting = null;
+      }
+      function scheduleHide() { hideTimer = setTimeout(hideLanguage, 150); }
       function discoverLanguage(word) {
+        clearTimeout(hideTimer);
         const [language, pronunciation] = languages[word.lang];
-        lastGreeting = word;
-        const display = languageDialog.querySelector('.dialog-greeting');
+        activeGreeting?.removeAttribute('aria-describedby');
+        activeGreeting = word;
+        word.setAttribute('aria-describedby', 'language-tooltip');
+        const display = languageTooltip.querySelector('.tooltip-greeting');
         display.textContent = word.textContent;
         display.lang = word.lang;
         display.dir = word.dir || 'auto';
         document.querySelector('#language-name').textContent = language;
         document.querySelector('#pronunciation').textContent = pronunciation;
-        languageDialog.showModal();
+        languageTooltip.hidden = false;
+        const wordBox = word.getBoundingClientRect();
+        const tooltipBox = languageTooltip.getBoundingClientRect();
+        const left = Math.max(12, Math.min(innerWidth - tooltipBox.width - 12, wordBox.left + wordBox.width / 2 - tooltipBox.width / 2));
+        let top = wordBox.bottom + 8;
+        if (top + tooltipBox.height > innerHeight - 12) top = wordBox.top - tooltipBox.height - 8;
+        languageTooltip.style.left = `${left}px`;
+        languageTooltip.style.top = `${Math.max(12, Math.min(top, innerHeight - tooltipBox.height - 12))}px`;
       }
       for (const background of [desktopBackground, mobileBackground]) {
-        background.addEventListener('click', event => {
+        background.addEventListener('pointerover', event => {
+          if (event.pointerType === 'touch') return;
           const word = event.target.closest('span[lang]');
           if (word) discoverLanguage(word);
         });
-        background.addEventListener('keydown', event => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            const word = event.target.closest('span[lang]');
-            if (word) { event.preventDefault(); discoverLanguage(word); }
-          }
+        background.addEventListener('pointerout', event => {
+          if (event.target.closest('span[lang]')) scheduleHide();
         });
+        background.addEventListener('focusin', event => {
+          const word = event.target.closest('span[lang]');
+          if (word) discoverLanguage(word);
+        });
+        background.addEventListener('focusout', scheduleHide);
       }
-      languageDialog.querySelector('.dialog-close').addEventListener('click', () => languageDialog.close());
-      languageDialog.addEventListener('click', event => {
-        if (event.target !== languageDialog) return;
-        const box = languageDialog.getBoundingClientRect();
-        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) languageDialog.close();
+      languageTooltip.addEventListener('pointerenter', () => clearTimeout(hideTimer));
+      languageTooltip.addEventListener('pointerleave', scheduleHide);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hideLanguage();
       });
-      languageDialog.addEventListener('close', () => lastGreeting?.focus({ preventScroll: true }));
-      document.querySelector('.shuffle').addEventListener('click', () => {
-        layoutSeed = Math.floor(Math.random() * 4294967295);
-        if (mobileScreen.matches) scatterGreetings(mobileBackground, true);
-        else { desktopShuffled = true; scatterGreetings(desktopBackground, false); }
-      });
+      addEventListener('scroll', hideLanguage, { passive: true });
       const waveButton = document.querySelector('.wave');
       waveButton.addEventListener('click', () => {
         waveButton.classList.remove('is-waving');
@@ -411,6 +415,7 @@
       });
       let layoutFrame;
       addEventListener('resize', () => {
+        hideLanguage();
         cancelAnimationFrame(layoutFrame);
         layoutFrame = requestAnimationFrame(scatterMobileGreetings);
       });
