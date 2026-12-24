@@ -72,12 +72,8 @@
       <button class="contact-close" type="button" aria-label="Close message form">×</button>
       <h2 id="contact-title">Say helloo back.</h2>
       <p class="contact-intro" id="contact-intro">A thought, a question, or just a hello.</p>
-      <form class="contact-form" action="https://formsubmit.co/da64c5c87f76de9e0c4d5168dc4ddd7a" method="post" enctype="multipart/form-data" data-endpoint="https://formsubmit.co/da64c5c87f76de9e0c4d5168dc4ddd7a">
-        <input type="hidden" name="_subject" value="A message from imtalha.ca">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://imtalha.ca/?message=sent">
-        <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
+      <form class="contact-form" action="https://usebasin.com/f/6c5d546a2033" method="post" enctype="multipart/form-data" accept-charset="UTF-8">
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
         <div class="contact-field">
           <label for="contact-email">Your email</label>
           <input id="contact-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
@@ -101,14 +97,6 @@
       const contactStatus = document.querySelector('.contact-status');
       const contactAttachment = document.querySelector('#contact-attachment');
       const contactSubmit = document.querySelector('.contact-submit');
-      let sendSlowTimer, sendDelayedTimer;
-      addEventListener('pageshow', () => {
-        clearTimeout(sendSlowTimer);
-        clearTimeout(sendDelayedTimer);
-        contactSubmit.disabled = false;
-        contactSubmit.textContent = 'Send message ↗';
-        contactStatus.textContent = '';
-      });
       document.querySelector('.contact-open').addEventListener('click', () => contactDialog.showModal());
       document.querySelector('.contact-close').addEventListener('click', () => contactDialog.close());
       contactDialog.addEventListener('click', event => {
@@ -121,29 +109,45 @@
         contactAttachment.setCustomValidity(tooLarge ? 'Please choose a file smaller than 10 MB.' : '');
         contactStatus.textContent = tooLarge ? 'That file is too large. Please choose one under 10 MB.' : '';
       });
-      contactForm.addEventListener('submit', event => {
-        const endpoint = contactForm.dataset.endpoint;
-        if (!endpoint) {
-          event.preventDefault();
-          contactStatus.textContent = 'Message delivery is not connected yet. Please try again later.';
-          return;
-        }
+      contactForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (contactSubmit.disabled) return;
         if (!contactForm.elements.message.value.trim()) {
-          event.preventDefault();
           contactStatus.textContent = 'Please add a message before sending.';
           contactForm.elements.message.focus();
           return;
         }
-        contactForm.action = endpoint;
         contactStatus.textContent = 'Sending your message…';
         contactSubmit.disabled = true;
         contactSubmit.textContent = 'Sending…';
-        sendSlowTimer = setTimeout(() => {
-          contactStatus.textContent = 'Still waiting for the message service. This can take a little while—please keep this page open.';
+        const controller = new AbortController();
+        const slowTimer = setTimeout(() => {
+          contactStatus.textContent = 'Still sending. Large attachments can take a little longer.';
         }, 10000);
-        sendDelayedTimer = setTimeout(() => {
-          contactStatus.textContent = 'The message service is taking longer than expected. Delivery is not confirmed yet. Please check your inbox before refreshing or trying again.';
-        }, 40000);
+        const timeout = setTimeout(() => controller.abort(), 60000);
+        try {
+          const response = await fetch(contactForm.action, {
+            method: 'POST', headers: { Accept: 'application/json' },
+            body: new FormData(contactForm), signal: controller.signal
+          });
+          if (!response.ok) throw new Error('Submission failed');
+          const result = await response.json();
+          if (result.success !== true) throw new Error('Submission not accepted');
+          contactForm.reset();
+          contactAttachment.setCustomValidity('');
+          document.querySelector('#contact-title').textContent = 'Message sent.';
+          document.querySelector('#contact-intro').textContent = 'Thanks for saying helloo. Your message is on its way to Talha.';
+          contactForm.hidden = true;
+        } catch (error) {
+          contactStatus.textContent = error.name === 'AbortError'
+            ? 'The request timed out. Delivery is not confirmed. Your message is still here; please check before sending it again.'
+            : 'We could not confirm your message was sent. Your message is still here—please check your connection and try again.';
+        } finally {
+          clearTimeout(slowTimer);
+          clearTimeout(timeout);
+          contactSubmit.disabled = false;
+          contactSubmit.textContent = 'Send message ↗';
+        }
       });
       if (new URLSearchParams(location.search).get('message') === 'sent') {
         contactDialog.showModal();
