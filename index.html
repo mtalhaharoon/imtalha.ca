@@ -100,6 +100,15 @@
       const contactForm = document.querySelector('.contact-form');
       const contactStatus = document.querySelector('.contact-status');
       const contactAttachment = document.querySelector('#contact-attachment');
+      const contactSubmit = document.querySelector('.contact-submit');
+      let sendSlowTimer, sendDelayedTimer;
+      addEventListener('pageshow', () => {
+        clearTimeout(sendSlowTimer);
+        clearTimeout(sendDelayedTimer);
+        contactSubmit.disabled = false;
+        contactSubmit.textContent = 'Send message ↗';
+        contactStatus.textContent = '';
+      });
       document.querySelector('.contact-open').addEventListener('click', () => contactDialog.showModal());
       document.querySelector('.contact-close').addEventListener('click', () => contactDialog.close());
       contactDialog.addEventListener('click', event => {
@@ -127,6 +136,14 @@
         }
         contactForm.action = endpoint;
         contactStatus.textContent = 'Sending your message…';
+        contactSubmit.disabled = true;
+        contactSubmit.textContent = 'Sending…';
+        sendSlowTimer = setTimeout(() => {
+          contactStatus.textContent = 'Still waiting for the message service. This can take a little while—please keep this page open.';
+        }, 10000);
+        sendDelayedTimer = setTimeout(() => {
+          contactStatus.textContent = 'The message service is taking longer than expected. Delivery is not confirmed yet. Please check your inbox before refreshing or trying again.';
+        }, 40000);
       });
       if (new URLSearchParams(location.search).get('message') === 'sent') {
         contactDialog.showModal();
